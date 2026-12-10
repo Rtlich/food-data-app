@@ -1,0 +1,106 @@
+﻿regle,type,categorie,description,pourquoi,lignes_avant,lignes_concernees,lignes_apres
+R0,lecture,biscuits,Lecture du CSV brut (code lu en texte),Garder les zéros au début des codes-barres,50000,0,50000
+R1,suppression,biscuits,Code-barres vide ou non numérique,Le code est l'identifiant unique du produit,50000,0,50000
+R2,suppression,biscuits,Code-barres en double dans le fichier,Un même produit ne doit apparaître qu'une fois,50000,0,50000
+R3,suppression,biscuits,Produit marqué obsolete = true,Produit retiré de la vente : inutile de le proposer,50000,0,50000
+R4,suppression,biscuits,Nom de produit vide,Impossible d'afficher ou de rechercher le produit,50000,1258,48742
+R4b,suppression,biscuits,"Nom sans au moins 2 lettres (ex. « . », « 1 », code-barres recopié)",Un nom illisible ne permet pas à Léa de reconnaître son produit,48742,70,48672
+R5,suppression,biscuits,Produit non vendu en France (countries_tags sans en:france),Notre persona fait ses courses en France,48672,31582,17090
+R6,suppression,biscuits,"Éco-score absent, unknown ou not-applicable","L'éco-score est le cœur du Score Vert : sans lui, pas de comparaison",17090,11,17079
+R7,suppression,biscuits,"Nutri-Score absent, unknown ou not-applicable",Il garantit que l'alternative proposée n'est pas pire pour la santé,17079,1229,15850
+R0,lecture,breakfast_cereals,Lecture du CSV brut (code lu en texte),Garder les zéros au début des codes-barres,26665,0,26665
+R1,suppression,breakfast_cereals,Code-barres vide ou non numérique,Le code est l'identifiant unique du produit,26665,0,26665
+R2,suppression,breakfast_cereals,Code-barres en double dans le fichier,Un même produit ne doit apparaître qu'une fois,26665,0,26665
+R3,suppression,breakfast_cereals,Produit marqué obsolete = true,Produit retiré de la vente : inutile de le proposer,26665,0,26665
+R4,suppression,breakfast_cereals,Nom de produit vide,Impossible d'afficher ou de rechercher le produit,26665,681,25984
+R4b,suppression,breakfast_cereals,"Nom sans au moins 2 lettres (ex. « . », « 1 », code-barres recopié)",Un nom illisible ne permet pas à Léa de reconnaître son produit,25984,18,25966
+R5,suppression,breakfast_cereals,Produit non vendu en France (countries_tags sans en:france),Notre persona fait ses courses en France,25966,19340,6626
+R6,suppression,breakfast_cereals,"Éco-score absent, unknown ou not-applicable","L'éco-score est le cœur du Score Vert : sans lui, pas de comparaison",6626,5,6621
+R7,suppression,breakfast_cereals,"Nutri-Score absent, unknown ou not-applicable",Il garantit que l'alternative proposée n'est pas pire pour la santé,6621,644,5977
+R0,lecture,chocolates,Lecture du CSV brut (code lu en texte),Garder les zéros au début des codes-barres,32267,0,32267
+R1,suppression,chocolates,Code-barres vide ou non numérique,Le code est l'identifiant unique du produit,32267,0,32267
+R2,suppression,chocolates,Code-barres en double dans le fichier,Un même produit ne doit apparaître qu'une fois,32267,0,32267
+R3,suppression,chocolates,Produit marqué obsolete = true,Produit retiré de la vente : inutile de le proposer,32267,0,32267
+R4,suppression,chocolates,Nom de produit vide,Impossible d'afficher ou de rechercher le produit,32267,892,31375
+R4b,suppression,chocolates,"Nom sans au moins 2 lettres (ex. « . », « 1 », code-barres recopié)",Un nom illisible ne permet pas à Léa de reconnaître son produit,31375,45,31330
+R5,suppression,chocolates,Produit non vendu en France (countries_tags sans en:france),Notre persona fait ses courses en France,31330,18045,13285
+R6,suppression,chocolates,"Éco-score absent, unknown ou not-applicable","L'éco-score est le cœur du Score Vert : sans lui, pas de comparaison",13285,1665,11620
+R7,suppression,chocolates,"Nutri-Score absent, unknown ou not-applicable",Il garantit que l'alternative proposée n'est pas pire pour la santé,11620,921,10699
+R8,suppression,biscuits,Code déjà présent dans une catégorie prioritaire (fusion des fichiers),Éviter qu'un produit soit proposé deux fois,15850,0,15850
+R8,suppression,breakfast_cereals,Code déjà présent dans une catégorie prioritaire (fusion des fichiers),Éviter qu'un produit soit proposé deux fois,5977,20,5957
+R8,suppression,chocolates,Code déjà présent dans une catégorie prioritaire (fusion des fichiers),Éviter qu'un produit soit proposé deux fois,10699,82,10617
+R9,suppression,biscuits,"Fiche jumelle (même nom + marque + quantité, sans tenir compte des majuscules, accents, unités) : on garde la plus scannée",Doublons saisis par des bénévoles différents,15850,407,15443
+R9,suppression,breakfast_cereals,"Fiche jumelle (même nom + marque + quantité, sans tenir compte des majuscules, accents, unités) : on garde la plus scannée",Doublons saisis par des bénévoles différents,5957,206,5751
+R9,suppression,chocolates,"Fiche jumelle (même nom + marque + quantité, sans tenir compte des majuscules, accents, unités) : on garde la plus scannée",Doublons saisis par des bénévoles différents,10617,294,10323
+C1,correction,biscuits,Énergie > 900 kcal/100 g ou négative -> inconnue,"100 g de graisse pure = 900 kcal : au-delà, erreur de saisie ou d'unité",15443,11,15443
+C1,correction,breakfast_cereals,Énergie > 900 kcal/100 g ou négative -> inconnue,"100 g de graisse pure = 900 kcal : au-delà, erreur de saisie ou d'unité",5751,4,5751
+C1,correction,chocolates,Énergie > 900 kcal/100 g ou négative -> inconnue,"100 g de graisse pure = 900 kcal : au-delà, erreur de saisie ou d'unité",10323,3,10323
+C2,correction,biscuits,fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,1,15443
+C2,correction,breakfast_cereals,fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,0,10323
+C2,correction,biscuits,saturated-fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,0,15443
+C2,correction,breakfast_cereals,saturated-fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,saturated-fat_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,0,10323
+C2,correction,biscuits,carbohydrates_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,5,15443
+C2,correction,breakfast_cereals,carbohydrates_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,1,5751
+C2,correction,chocolates,carbohydrates_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,1,10323
+C2,correction,biscuits,sugars_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,1,15443
+C2,correction,breakfast_cereals,sugars_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,sugars_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,0,10323
+C2,correction,biscuits,fiber_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,0,15443
+C2,correction,breakfast_cereals,fiber_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,fiber_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,2,10323
+C2,correction,biscuits,proteins_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,0,15443
+C2,correction,breakfast_cereals,proteins_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,proteins_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,0,10323
+C2,correction,biscuits,salt_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,15443,0,15443
+C2,correction,breakfast_cereals,salt_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,5751,0,5751
+C2,correction,chocolates,salt_100g > 100 g ou négatif -> inconnu,On ne peut pas avoir plus de 100 g d'un nutriment dans 100 g,10323,1,10323
+C3,correction,biscuits,Graisses saturées > lipides totaux -> saturées inconnues,Les saturées font partie des lipides : impossible d'en avoir plus,15443,4,15443
+C3,correction,breakfast_cereals,Graisses saturées > lipides totaux -> saturées inconnues,Les saturées font partie des lipides : impossible d'en avoir plus,5751,2,5751
+C3,correction,chocolates,Graisses saturées > lipides totaux -> saturées inconnues,Les saturées font partie des lipides : impossible d'en avoir plus,10323,3,10323
+C4,correction,biscuits,Sucres > glucides -> sucres inconnus,Les sucres font partie des glucides : impossible d'en avoir plus,15443,3,15443
+C4,correction,breakfast_cereals,Sucres > glucides -> sucres inconnus,Les sucres font partie des glucides : impossible d'en avoir plus,5751,3,5751
+C4,correction,chocolates,Sucres > glucides -> sucres inconnus,Les sucres font partie des glucides : impossible d'en avoir plus,10323,3,10323
+C10,correction,biscuits,"Produit sec avec < 150 kcal, > 5 g de sel ou tous nutriments à 0 -> marqué nutrition_suspect","Possible en théorie, pas pour un biscuit / des céréales / du chocolat : souvent une valeur par portion. On garde le produit (le Score Vert n'utilise pas les nutriments)",15443,110,15443
+C10,correction,breakfast_cereals,"Produit sec avec < 150 kcal, > 5 g de sel ou tous nutriments à 0 -> marqué nutrition_suspect","Possible en théorie, pas pour un biscuit / des céréales / du chocolat : souvent une valeur par portion. On garde le produit (le Score Vert n'utilise pas les nutriments)",5751,64,5751
+C10,correction,chocolates,"Produit sec avec < 150 kcal, > 5 g de sel ou tous nutriments à 0 -> marqué nutrition_suspect","Possible en théorie, pas pour un biscuit / des céréales / du chocolat : souvent une valeur par portion. On garde le produit (le Score Vert n'utilise pas les nutriments)",10323,34,10323
+C9,correction,biscuits,Lipides + glucides + protéines + sel > 105 g pour 100 g -> marqué nutrition_suspect,Physiquement impossible : au moins un nutriment est faux (énergie non recalculée),15443,24,15443
+C9,correction,breakfast_cereals,Lipides + glucides + protéines + sel > 105 g pour 100 g -> marqué nutrition_suspect,Physiquement impossible : au moins un nutriment est faux (énergie non recalculée),5751,6,5751
+C9,correction,chocolates,Lipides + glucides + protéines + sel > 105 g pour 100 g -> marqué nutrition_suspect,Physiquement impossible : au moins un nutriment est faux (énergie non recalculée),10323,12,10323
+C6,correction,biscuits,Énergie ≠ 9×lipides + 4×glucides + 4×protéines + 2×fibres (écart > 25 % et > 60 kcal) -> marqué nutrition_suspect,On ne sait pas quelle valeur est fausse : on garde tout et l'appli affiche « à vérifier »,15443,150,15443
+C6,correction,breakfast_cereals,Énergie ≠ 9×lipides + 4×glucides + 4×protéines + 2×fibres (écart > 25 % et > 60 kcal) -> marqué nutrition_suspect,On ne sait pas quelle valeur est fausse : on garde tout et l'appli affiche « à vérifier »,5751,60,5751
+C6,correction,chocolates,Énergie ≠ 9×lipides + 4×glucides + 4×protéines + 2×fibres (écart > 25 % et > 60 kcal) -> marqué nutrition_suspect,On ne sait pas quelle valeur est fausse : on garde tout et l'appli affiche « à vérifier »,10323,125,10323
+C7,correction,biscuits,"Énergie vide mais lipides, glucides et protéines connus -> calculée",Formule officielle UE : le calcul est fiable quand les 3 nutriments sont là,15443,10,15443
+C7,correction,breakfast_cereals,"Énergie vide mais lipides, glucides et protéines connus -> calculée",Formule officielle UE : le calcul est fiable quand les 3 nutriments sont là,5751,5,5751
+C7,correction,chocolates,"Énergie vide mais lipides, glucides et protéines connus -> calculée",Formule officielle UE : le calcul est fiable quand les 3 nutriments sont là,10323,2,10323
+C8,correction,biscuits,Éco-score chiffré > 100 ou < 0 -> ramené entre 0 et 100,"Bonus (A+) et malus (F) sortent de l'échelle, mais une jauge va de 0 à 100 ; la lettre ne change pas",15443,17,15443
+C8,correction,breakfast_cereals,Éco-score chiffré > 100 ou < 0 -> ramené entre 0 et 100,"Bonus (A+) et malus (F) sortent de l'échelle, mais une jauge va de 0 à 100 ; la lettre ne change pas",5751,39,5751
+C8,correction,chocolates,Éco-score chiffré > 100 ou < 0 -> ramené entre 0 et 100,"Bonus (A+) et malus (F) sortent de l'échelle, mais une jauge va de 0 à 100 ; la lettre ne change pas",10323,11,10323
+K1,controle,biscuits,Lettre Nutri-Score différente de celle attendue d'après le score (seuils 2023),"Anciens calculs (avant 2023) : on garde la lettre officielle, c'est celle du paquet",15443,2,15443
+K1,controle,breakfast_cereals,Lettre Nutri-Score différente de celle attendue d'après le score (seuils 2023),"Anciens calculs (avant 2023) : on garde la lettre officielle, c'est celle du paquet",5751,19,5751
+K1,controle,chocolates,Lettre Nutri-Score différente de celle attendue d'après le score (seuils 2023),"Anciens calculs (avant 2023) : on garde la lettre officielle, c'est celle du paquet",10323,8,10323
+C5,correction,biscuits,"Texte nettoyé (entités HTML comme &quot;, espaces en trop)",Affichage propre dans l'appli,15443,1515,15443
+C5,correction,breakfast_cereals,"Texte nettoyé (entités HTML comme &quot;, espaces en trop)",Affichage propre dans l'appli,5751,749,5751
+C5,correction,chocolates,"Texte nettoyé (entités HTML comme &quot;, espaces en trop)",Affichage propre dans l'appli,10323,1010,10323
+A1,ajout,biscuits,Colonne palm_oil (oui / non / peut-être / inconnu) ; compteur ingredients_from_palm_oil_n utilisé si le tag manque,"Le tag d'analyse est plus fiable que le compteur, souvent vide",15443,15,15443
+A1,ajout,breakfast_cereals,Colonne palm_oil (oui / non / peut-être / inconnu) ; compteur ingredients_from_palm_oil_n utilisé si le tag manque,"Le tag d'analyse est plus fiable que le compteur, souvent vide",5751,1,5751
+A1,ajout,chocolates,Colonne palm_oil (oui / non / peut-être / inconnu) ; compteur ingredients_from_palm_oil_n utilisé si le tag manque,"Le tag d'analyse est plus fiable que le compteur, souvent vide",10323,4,10323
+A2,ajout,biscuits,"Colonnes is_organic, is_fairtrade, is_vegan, is_vegetarian",Filtres et Score Vert (bio),15443,2158,15443
+A2,ajout,breakfast_cereals,"Colonnes is_organic, is_fairtrade, is_vegan, is_vegetarian",Filtres et Score Vert (bio),5751,2205,5751
+A2,ajout,chocolates,"Colonnes is_organic, is_fairtrade, is_vegan, is_vegetarian",Filtres et Score Vert (bio),10323,2225,10323
+A3,ajout,biscuits,"Colonne brand_main : 1re marque, écriture unifiée (casse, accents, ponctuation)",Une marque = un seul nom dans les filtres de l'appli,15443,1281,15443
+A3,ajout,breakfast_cereals,"Colonne brand_main : 1re marque, écriture unifiée (casse, accents, ponctuation)",Une marque = un seul nom dans les filtres de l'appli,5751,441,5751
+A3,ajout,chocolates,"Colonne brand_main : 1re marque, écriture unifiée (casse, accents, ponctuation)",Une marque = un seul nom dans les filtres de l'appli,10323,791,10323
+A4,ajout,biscuits,Colonne quantity_g : quantité convertie en grammes,Comparer des paquets de même taille ; texte libre et unités variées à l'origine,15443,10293,15443
+A4,ajout,breakfast_cereals,Colonne quantity_g : quantité convertie en grammes,Comparer des paquets de même taille ; texte libre et unités variées à l'origine,5751,4067,5751
+A4,ajout,chocolates,Colonne quantity_g : quantité convertie en grammes,Comparer des paquets de même taille ; texte libre et unités variées à l'origine,10323,6837,10323
+A5,ajout,biscuits,Colonne sub_category : tag de catégorie le plus précis partagé par ≥ 15 produits,"Proposer à Léa une alternative du même type (cookie contre cookie, muesli contre muesli)",15443,11564,15443
+A5,ajout,breakfast_cereals,Colonne sub_category : tag de catégorie le plus précis partagé par ≥ 15 produits,"Proposer à Léa une alternative du même type (cookie contre cookie, muesli contre muesli)",5751,4755,5751
+A5,ajout,chocolates,Colonne sub_category : tag de catégorie le plus précis partagé par ≥ 15 produits,"Proposer à Léa une alternative du même type (cookie contre cookie, muesli contre muesli)",10323,9798,10323
+A6,ajout,biscuits,"Colonne popularity = scans_n, vide -> 0",Montrer d'abord les produits connus dans la recherche ; scans_n d'origine conservé,15443,2559,15443
+A6,ajout,breakfast_cereals,"Colonne popularity = scans_n, vide -> 0",Montrer d'abord les produits connus dans la recherche ; scans_n d'origine conservé,5751,853,5751
+A6,ajout,chocolates,"Colonne popularity = scans_n, vide -> 0",Montrer d'abord les produits connus dans la recherche ; scans_n d'origine conservé,10323,2891,10323
+N1,imputation,biscuits,"NOVA vide -> estimé (produit le plus proche par ingrédients, sinon 5 produits proches)","NOVA compte pour 10 % du Score Vert ; nova_group d'origine conservé, nova_source dit « officiel » ou « estimé » (précision mesurée : docs/02b_nova.md)",15443,5188,15443
+N1,imputation,breakfast_cereals,"NOVA vide -> estimé (produit le plus proche par ingrédients, sinon 5 produits proches)","NOVA compte pour 10 % du Score Vert ; nova_group d'origine conservé, nova_source dit « officiel » ou « estimé » (précision mesurée : docs/02b_nova.md)",5751,1844,5751
+N1,imputation,chocolates,"NOVA vide -> estimé (produit le plus proche par ingrédients, sinon 5 produits proches)","NOVA compte pour 10 % du Score Vert ; nova_group d'origine conservé, nova_source dit « officiel » ou « estimé » (précision mesurée : docs/02b_nova.md)",10323,3061,10323

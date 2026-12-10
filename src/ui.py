@@ -1,0 +1,163 @@
+"""
+ui.py — briques d'interface partagées par toutes les pages de l'appli.
+
+  - chargement des données (mis en cache : lu une seule fois par Streamlit) ;
+  - injection du design (assets/style.css) ;
+  - composants HTML : badges éco-score / Nutri-Score, anneau de Score Vert animé,
+    cartes produit, bandeau d'en-tête.
+"""
+from __future__ import annotations
+
+import html
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from chatbot import ProductIndex
+from config import APP_FILE, APP_LOG, SOURCE_MENTION
+from green_score import add_green_score, score_label
+
+ROOT = Path(__file__).resolve().parent.parent
+ECO_COLORS = {"a-plus": ("#00703c", "#fff"), "a": ("#1e8f4e", "#fff"), "b": ("#60ac0e", "#fff"),
+              "c": ("#eeae0e", "#16302b"), "d": ("#ff6f1e", "#fff"), "e": ("#df1f1f", "#fff"),
+              "f": ("#8c1d18", "#fff")}
+NUTRI_COLORS = {"a": ("#038141", "#fff"), "b": ("#85bb2f", "#fff"), "c": ("#fecb02", "#16302b"),
+                "d": ("#ee8100", "#fff"), "e": ("#e63e11", "#fff")}
+ECO_TXT = {"a-plus": "A+", "a": "A", "b": "B", "c": "C", "d": "D", "e": "E", "f": "F"}
+CAT_EMOJI = {"biscuits": "🍪", "breakfast_cereals": "🥣", "chocolates": "🍫"}
+CAT_FR = {"biscuits": "Biscuits", "breakfast_cereals": "Céréales", "chocolates": "Chocolats"}
+PALM_TXT = {"oui": ("🌴 Avec huile de palme", "bad"), "non": ("✅ Sans huile de palme", "good"),
+            "peut-être": ("⚠️ Huile de palme possible", "warn"), "inconnu": ("❔ Palme : inconnu", "neutral")}
+
+
+# =============================================================================
+# Données
+# =============================================================================
+@st.cache_data(show_spinner="Chargement des produits…")
+def load_products() -> pd.DataFrame:
+    return add_green_score(pd.read_parquet(APP_FILE))
+
+
+@st.cache_resource(show_spinner="Préparation de la recherche…")
+def product_index() -> ProductIndex:
+    return ProductIndex(load_products())
+
+
+@st.cache_data
+def load_prep_log() -> pd.DataFrame:
+    return pd.read_csv(APP_LOG)
+
+
+# =============================================================================
+# Design
+# =============================================================================
+def inject_css() -> None:
+    css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    st.html(f"<style>{css}</style>")
+
+
+def footer() -> None:
+    st.markdown(f"<div class='sv-footer'>🌱 Score Vert · Projet M1 · {SOURCE_MENTION}</div>",
+                unsafe_allow_html=True)
+
+
+def hero(title: str, subtitle: str, emoji: str = "🌱") -> None:
+    st.markdown(f"""
+<div class="sv-hero">
+  <div class="sv-leaves"><span>🍃</span><span>🌿</span><span>🍃</span><span>🌱</span></div>
+  <div class="sv-hero-emoji">{emoji}</div>
+  <h1>{title}</h1>
+  <p>{subtitle}</p>
+</div>""", unsafe_allow_html=True)
+
+
+def esc(x) -> str:
+    return html.escape(str(x)) if x is not None and not (isinstance(x, float) and pd.isna(x)) else ""
+
+
+# =============================================================================
+# Composants
+# =============================================================================
+def eco_badge(grade: str | None) -> str:
+    if grade not in ECO_COLORS:
+        return "<span class='sv-badge' style='background:#d9dfdc;color:#16302b'>Éco ?</span>"
+    bg, fg = ECO_COLORS[grade]
+    return f"<span class='sv-badge' style='background:{bg};color:{fg}'>Éco-score {ECO_TXT[grade]}</span>"
+
+
+def nutri_badge(grade: str | None) -> str:
+    if grade not in NUTRI_COLORS:
+        return "<span class='sv-badge' style='background:#d9dfdc;color:#16302b'>Nutri ?</span>"
+    bg, fg = NUTRI_COLORS[grade]
+    return f"<span class='sv-badge' style='background:{bg};color:{fg}'>Nutri-Score {grade.upper()}</span>"
+
+
+def chip(text: str, kind: str = "neutral") -> str:
+    return f"<span class='sv-chip sv-chip-{kind}'>{esc(text)}</span>"
+
+
+def score_ring(score: float | None, size: int = 132, label: bool = True) -> str:
+    """Anneau SVG qui se remplit (animation CSS) jusqu'au Score Vert."""
+    txt, color = score_label(score)
+    val = 0 if score is None or pd.isna(score) else float(score)
+    r = 52
+    circ = 2 * 3.14159 * r
+    off = circ * (1 - val / 100)
+    shown = "?" if score is None or pd.isna(score) else f"{val:.0f}"
+    return f"""
+<div class="sv-ring" style="width:{size}px">
+  <svg viewBox="0 0 120 120" width="{size}" height="{size}">
+    <circle cx="60" cy="60" r="{r}" class="sv-ring-bg"/>
+    <circle cx="60" cy="60" r="{r}" class="sv-ring-fg" stroke="{color}"
+            style="--circ:{circ:.1f};--off:{off:.1f};stroke-dasharray:{circ:.1f};stroke-dashoffset:{off:.1f}"/>
+  </svg>
+  <div class="sv-ring-val"><b>{shown}</b><small>/100</small></div>
+  {f"<div class='sv-ring-label' style='color:{color}'>{txt}</div>" if label else ""}
+</div>"""
+
+
+def product_tags(p) -> str:
+    palm_txt, palm_kind = PALM_TXT.get(p.get("palm_oil", "inconnu"), PALM_TXT["inconnu"])
+    nova = p.get("nova_filled")
+    tags = [eco_badge(p.get("environmental_score_grade")), nutri_badge(p.get("nutriscore_grade")),
+            chip(palm_txt, palm_kind)]
+    if p.get("is_organic"):
+        tags.append(chip("🌾 Bio", "good"))
+    if nova is not None and not pd.isna(nova):
+        est = " (estimé)" if p.get("nova_source") == "estimé" else ""
+        tags.append(chip(f"NOVA {int(nova)}{est}", "good" if nova <= 2 else "warn" if nova == 3 else "neutral"))
+    else:
+        tags.append(chip("NOVA inconnu", "neutral"))
+    if p.get("nutrition_suspect"):
+        tags.append(chip("⚠️ valeurs nutritionnelles à vérifier", "warn"))
+    return " ".join(tags)
+
+
+def product_card(p, gain: float | None = None, rank: int | None = None, highlight: bool = False) -> str:
+    cat = p.get("category")
+    qty = f" · {esc(p.get('quantity'))}" if p.get("quantity") else ""
+    gain_html = f"<div class='sv-gain'>+{gain:.0f} pts</div>" if gain is not None else ""
+    rank_html = f"<div class='sv-rank'>#{rank}</div>" if rank else ""
+    return f"""
+<div class="sv-card {'sv-card-hl' if highlight else ''}">
+  {rank_html}{gain_html}
+  <div class="sv-card-body">
+    <div class="sv-card-info">
+      <div class="sv-card-cat">{CAT_EMOJI.get(cat, '🛒')} {CAT_FR.get(cat, 'Produit')}{qty}</div>
+      <div class="sv-card-name">{esc(p.get('product_name'))}</div>
+      <div class="sv-card-brand">{esc(p.get('brand_main'))}</div>
+      <div class="sv-card-tags">{product_tags(p)}</div>
+    </div>
+    {score_ring(p.get('green_score'), size=104)}
+  </div>
+</div>"""
+
+
+def kpi(value: str, label: str, icon: str) -> str:
+    return f"<div class='sv-kpi'><div class='sv-kpi-icon'>{icon}</div><div class='sv-kpi-val'>{value}</div>" \
+           f"<div class='sv-kpi-label'>{label}</div></div>"
+
+
+def fmt_int(n: int) -> str:
+    return f"{n:,}".replace(",", " ")

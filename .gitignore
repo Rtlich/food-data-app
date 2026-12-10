@@ -1,0 +1,17 @@
+# Données brutes : trop lourdes pour GitHub (voir README pour les télécharger)
+data/raw/
+# Version CSV des données propres : l'appli lit le .parquet
+data/clean/products_clean.csv
+# Export du notebook (lourd) : l'appli lit products_app.parquet
+data/clean/food_data_app.csv
+# Comptes utilisateurs locaux
+data/users.db
+.streamlit/secrets.toml
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+.DS_Store

@@ -1,0 +1,219 @@
+{
+  "categories": [
+    {
+      "categorie": "biscuits",
+      "lignes": 50000,
+      "colonnes": 56,
+      "remplissage": {
+        "eco_score_valide": 83.3,
+        "nutriscore_a_e": 86.4,
+        "nova": 63.6,
+        "labels": 42.3,
+        "analyse_ingredients": 67.6,
+        "palme_n (compteur)": 50.0,
+        "pays": 99.4
+      },
+      "eco_score": {
+        "c": 22109,
+        "d": 9643,
+        "(vide)": 8315,
+        "b": 6400,
+        "e": 2075,
+        "a": 1225,
+        "a-plus": 161,
+        "f": 51,
+        "unknown": 18,
+        "not-applicable": 3
+      },
+      "nutriscore": {
+        "e": 31809,
+        "d": 8786,
+        "unknown": 6596,
+        "c": 2045,
+        "b": 302,
+        "a": 273,
+        "not-applicable": 183,
+        "(vide)": 6
+      },
+      "nova": {
+        "4": 28094,
+        "(vide)": 18208,
+        "3": 3691,
+        "2": 6,
+        "1": 1
+      },
+      "france": 17306,
+      "palme_oui": 14603,
+      "palme_non": 12624,
+      "palme_peut_etre": 2905,
+      "palme_inconnu": 19250,
+      "bio": 3877,
+      "commerce_equitable": 763,
+      "problemes": {
+        "code_en_double": 0,
+        "obsolete_true": 0,
+        "nom_vide": 1258,
+        "meme_nom_marque_quantite": 2169,
+        "kcal_impossible (>900)": 60,
+        "grammes_impossibles (>100 ou <0)": 133,
+        "satures_sup_lipides": 47,
+        "sucres_sup_glucides": 33,
+        "erreurs_signalees_par_OFF": 2005
+      },
+      "valeurs_max_brutes": {
+        "fat_100g": 333.33334,
+        "saturated-fat_100g": 1690.0,
+        "carbohydrates_100g": 733.3333,
+        "sugars_100g": 680.0,
+        "fiber_100g": 100.0,
+        "proteins_100g": 85.0,
+        "salt_100g": 2905.0,
+        "energy-kcal_100g": 1493354.0
+      }
+    },
+    {
+      "categorie": "breakfast_cereals",
+      "lignes": 26665,
+      "colonnes": 56,
+      "remplissage": {
+        "eco_score_valide": 95.0,
+        "nutriscore_a_e": 83.2,
+        "nova": 56.9,
+        "labels": 59.3,
+        "analyse_ingredients": 65.5,
+        "palme_n (compteur)": 42.0,
+        "pays": 99.5
+      },
+      "eco_score": {
+        "d": 9581,
+        "c": 6111,
+        "b": 5352,
+        "a": 2992,
+        "(vide)": 1317,
+        "e": 829,
+        "a-plus": 460,
+        "unknown": 13,
+        "f": 10
+      },
+      "nutriscore": {
+        "d": 6990,
+        "c": 6331,
+        "a": 5544,
+        "unknown": 4349,
+        "b": 1790,
+        "e": 1537,
+        "not-applicable": 124
+      },
+      "nova": {
+        "(vide)": 11494,
+        "4": 9018,
+        "3": 3783,
+        "1": 2361,
+        "2": 9
+      },
+      "france": 6748,
+      "palme_oui": 1309,
+      "palme_non": 11690,
+      "palme_peut_etre": 1074,
+      "palme_inconnu": 11795,
+      "bio": 5919,
+      "commerce_equitable": 399,
+      "problemes": {
+        "code_en_double": 0,
+        "obsolete_true": 0,
+        "nom_vide": 681,
+        "meme_nom_marque_quantite": 1019,
+        "kcal_impossible (>900)": 20,
+        "grammes_impossibles (>100 ou <0)": 43,
+        "satures_sup_lipides": 23,
+        "sucres_sup_glucides": 14,
+        "erreurs_signalees_par_OFF": 856
+      },
+      "valeurs_max_brutes": {
+        "fat_100g": 88.8889,
+        "saturated-fat_100g": 265.7,
+        "carbohydrates_100g": 385.0,
+        "sugars_100g": 109.4,
+        "fiber_100g": 96.0,
+        "proteins_100g": 89.0,
+        "salt_100g": 1333.3334,
+        "energy-kcal_100g": 3160.0
+      }
+    },
+    {
+      "categorie": "chocolates",
+      "lignes": 32267,
+      "colonnes": 56,
+      "remplissage": {
+        "eco_score_valide": 74.8,
+        "nutriscore_a_e": 84.5,
+        "nova": 58.1,
+        "labels": 56.0,
+        "analyse_ingredients": 63.0,
+        "palme_n (compteur)": 45.2,
+        "pays": 99.5
+      },
+      "eco_score": {
+        "e": 10613,
+        "unknown": 6256,
+        "d": 5704,
+        "f": 5660,
+        "(vide)": 1862,
+        "c": 1709,
+        "b": 333,
+        "a": 92,
+        "a-plus": 36,
+        "not-applicable": 2
+      },
+      "nutriscore": {
+        "e": 24192,
+        "unknown": 4958,
+        "d": 2700,
+        "c": 296,
+        "not-applicable": 46,
+        "b": 38,
+        "a": 36,
+        "(vide)": 1
+      },
+      "nova": {
+        "4": 15696,
+        "(vide)": 13526,
+        "3": 3039,
+        "2": 6
+      },
+      "france": 13444,
+      "palme_oui": 2737,
+      "palme_non": 13762,
+      "palme_peut_etre": 681,
+      "palme_inconnu": 14525,
+      "bio": 4378,
+      "commerce_equitable": 3739,
+      "problemes": {
+        "code_en_double": 0,
+        "obsolete_true": 0,
+        "nom_vide": 892,
+        "meme_nom_marque_quantite": 985,
+        "kcal_impossible (>900)": 18,
+        "grammes_impossibles (>100 ou <0)": 77,
+        "satures_sup_lipides": 29,
+        "sucres_sup_glucides": 52,
+        "erreurs_signalees_par_OFF": 668
+      },
+      "valeurs_max_brutes": {
+        "fat_100g": 10000000.0,
+        "saturated-fat_100g": 2038.4,
+        "carbohydrates_100g": 6950.0,
+        "sugars_100g": 757.57574,
+        "fiber_100g": 90.90909,
+        "proteins_100g": 588.0,
+        "salt_100g": 637.5,
+        "energy-kcal_100g": 99999.0
+      }
+    }
+  ],
+  "chevauchements": {
+    "biscuits ∩ breakfast_cereals": 94,
+    "biscuits ∩ chocolates": 262,
+    "breakfast_cereals ∩ chocolates": 32
+  }
+}

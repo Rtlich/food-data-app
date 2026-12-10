@@ -1,0 +1,52 @@
+﻿controle,categorie,produits,en_defaut
+Code-barres numérique,biscuits,15443,0
+Code-barres numérique,breakfast_cereals,5751,0
+Code-barres numérique,chocolates,10323,0
+Code-barres unique,biscuits,15443,0
+Code-barres unique,breakfast_cereals,5751,0
+Code-barres unique,chocolates,10323,0
+Nom lisible (au moins 2 lettres),biscuits,15443,0
+Nom lisible (au moins 2 lettres),breakfast_cereals,5751,0
+Nom lisible (au moins 2 lettres),chocolates,10323,0
+Vendu en France,biscuits,15443,0
+Vendu en France,breakfast_cereals,5751,0
+Vendu en France,chocolates,10323,0
+Éco-score A+ à F,biscuits,15443,0
+Éco-score A+ à F,breakfast_cereals,5751,0
+Éco-score A+ à F,chocolates,10323,0
+Éco-score chiffré entre 0 et 100,biscuits,15443,0
+Éco-score chiffré entre 0 et 100,breakfast_cereals,5751,0
+Éco-score chiffré entre 0 et 100,chocolates,10323,0
+Nutri-Score A à E,biscuits,15443,0
+Nutri-Score A à E,breakfast_cereals,5751,0
+Nutri-Score A à E,chocolates,10323,0
+NOVA (rempli ou estimé) entre 1 et 4,biscuits,15443,0
+NOVA (rempli ou estimé) entre 1 et 4,breakfast_cereals,5751,0
+NOVA (rempli ou estimé) entre 1 et 4,chocolates,10323,0
+Origine du NOVA renseignée,biscuits,15443,0
+Origine du NOVA renseignée,breakfast_cereals,5751,0
+Origine du NOVA renseignée,chocolates,10323,0
+Huile de palme : oui / non / peut-être / inconnu,biscuits,15443,0
+Huile de palme : oui / non / peut-être / inconnu,breakfast_cereals,5751,0
+Huile de palme : oui / non / peut-être / inconnu,chocolates,10323,0
+Énergie entre 0 et 900 kcal (ou inconnue),biscuits,15443,0
+Énergie entre 0 et 900 kcal (ou inconnue),breakfast_cereals,5751,0
+Énergie entre 0 et 900 kcal (ou inconnue),chocolates,10323,0
+Nutriments entre 0 et 100 g pour 100 g (ou inconnus),biscuits,15443,0
+Nutriments entre 0 et 100 g pour 100 g (ou inconnus),breakfast_cereals,5751,0
+Nutriments entre 0 et 100 g pour 100 g (ou inconnus),chocolates,10323,0
+Saturées ≤ lipides,biscuits,15443,0
+Saturées ≤ lipides,breakfast_cereals,5751,0
+Saturées ≤ lipides,chocolates,10323,0
+Sucres ≤ glucides,biscuits,15443,0
+Sucres ≤ glucides,breakfast_cereals,5751,0
+Sucres ≤ glucides,chocolates,10323,0
+"Pas de fiche jumelle (nom + marque + quantité, à plat)",biscuits,15443,0
+"Pas de fiche jumelle (nom + marque + quantité, à plat)",breakfast_cereals,5751,0
+"Pas de fiche jumelle (nom + marque + quantité, à plat)",chocolates,10323,0
+Sous-catégorie avec ≥ 15 produits (ou catégorie générique),biscuits,15443,0
+Sous-catégorie avec ≥ 15 produits (ou catégorie générique),breakfast_cereals,5751,0
+Sous-catégorie avec ≥ 15 produits (ou catégorie générique),chocolates,10323,0
+Pas de texte HTML (&quot; &amp;) dans les noms,biscuits,15443,0
+Pas de texte HTML (&quot; &amp;) dans les noms,breakfast_cereals,5751,0
+Pas de texte HTML (&quot; &amp;) dans les noms,chocolates,10323,0

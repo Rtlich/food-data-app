@@ -1,0 +1,7 @@
+﻿regle,categorie,description,pourquoi,lignes_avant,lignes_retirees
+P1,Biscuits,Nom sans au moins 2 lettres,Léa ne peut pas reconnaître le produit,15816,5
+P1,Chocolats,Nom sans au moins 2 lettres,Léa ne peut pas reconnaître le produit,10646,2
+P1,Céréales,Nom sans au moins 2 lettres,Léa ne peut pas reconnaître le produit,5970,1
+P2,Biscuits,"Fiche jumelle (même nom + marque + quantité, codes différents) : on garde la plus complète",Sinon le même produit serait proposé plusieurs fois,15811,404
+P2,Chocolats,"Fiche jumelle (même nom + marque + quantité, codes différents) : on garde la plus complète",Sinon le même produit serait proposé plusieurs fois,10644,295
+P2,Céréales,"Fiche jumelle (même nom + marque + quantité, codes différents) : on garde la plus complète",Sinon le même produit serait proposé plusieurs fois,5969,206
