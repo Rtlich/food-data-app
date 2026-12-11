@@ -2,7 +2,13 @@
    Score Vert — design sur mesure (injecté par src/ui.py)
    Palette : vert forêt #1e8a4c · vert tendre #5aa832 · crème #f6faf4 · encre #16302b
    ========================================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* Police hébergée par l'appli (static/fonts, licence SIL OFL) : aucun appel à Google Fonts,
+   donc l'adresse IP des visiteurs n'est pas transmise à un tiers (RGPD). */
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/app/static/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/app/static/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 html, body, [class*="st-"], .stMarkdown, button, input, textarea {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

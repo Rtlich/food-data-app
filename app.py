@@ -35,8 +35,18 @@ ui.inject_css()
 st.logo(str(ROOT / "assets" / "logo.svg"), icon_image=str(ROOT / "assets" / "logo_icon.svg"), size="large")
 auth.ensure_demo_user()
 
+
+@st.cache_resource(ttl=86400)
+def _daily_purge() -> int:
+    """RGPD, durée de conservation : comptes sans connexion depuis 12 mois supprimés (une fois par jour)."""
+    return auth.purge_inactive()
+
+
+_daily_purge()
+privacy = st.Page("pages/7_confidentialite.py", title="Confidentialité", icon="🔒", url_path="confidentialite")
+
 if "user" not in st.session_state:
-    nav = st.navigation([st.Page("pages/0_connexion.py", title="Connexion", icon="🔐")], position="hidden")
+    nav = st.navigation([st.Page("pages/0_connexion.py", title="Connexion", icon="🔐"), privacy], position="hidden")
 else:
     nav = st.navigation({
         "Mes courses": [
@@ -46,6 +56,10 @@ else:
             st.Page("pages/3_scanner.py", title="Scanner une photo", icon="📷"),
             st.Page("pages/4_assistant.py", title="Assistant", icon="💬"),
             st.Page("pages/5_panier.py", title="Mon panier vert", icon="🛒"),
+        ],
+        "Mon compte": [
+            st.Page("pages/6_mon_compte.py", title="Mon compte & mes données", icon="🔐"),
+            privacy,
         ],
     })
     with st.sidebar:

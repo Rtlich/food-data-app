@@ -25,7 +25,27 @@ with left:
         st.markdown("#### 🎬 Découvre EcoBite en 1 minute")
         st.video(str(ui.VIDEO))
 
+MAX_TRIES, LOCK_SECONDS = 5, 60
+
+
+def login_locked() -> int:
+    """Sécurité : après 5 échecs, connexion bloquée 60 s (limite les essais de mots de passe)."""
+    import time
+    until = st.session_state.get("login_lock_until", 0)
+    return max(0, int(until - time.time()))
+
+
+def start_session(username: str, name: str) -> None:
+    if username == auth.DEMO_USER[0]:
+        auth.clear_swaps(username)          # compte partagé : panier vidé à chaque connexion
+    st.session_state.user = {"username": username, "name": name}
+    st.session_state.pop("login_fails", None)
+    st.rerun()
+
+
 with right:
+    if st.session_state.pop("account_deleted", False):
+        st.success("Ton compte et toutes tes données ont été supprimés définitivement.")
     st.markdown("## Bienvenue 👋")
     st.caption("Connecte-toi pour retrouver ton panier vert.")
     tab_login, tab_signup = st.tabs(["Se connecter", "Créer un compte"])
@@ -36,12 +56,21 @@ with right:
             password = st.text_input("Mot de passe", type="password")
             ok = st.form_submit_button("Se connecter", type="primary", width="stretch")
         if ok:
-            name = auth.check_login(username, password)
-            if name:
-                st.session_state.user = {"username": username.strip().lower(), "name": name}
-                st.rerun()
+            import time
+            wait = login_locked()
+            if wait:
+                st.error(f"Trop d'essais : réessaie dans {wait} secondes.")
             else:
-                st.error("Identifiant ou mot de passe incorrect.")
+                name = auth.check_login(username, password)
+                if name:
+                    start_session(username.strip().lower(), name)
+                else:
+                    fails = st.session_state.get("login_fails", 0) + 1
+                    st.session_state.login_fails = fails
+                    if fails >= MAX_TRIES:
+                        st.session_state.login_lock_until = time.time() + LOCK_SECONDS
+                        st.session_state.login_fails = 0
+                    st.error("Identifiant ou mot de passe incorrect.")
 
     with tab_signup:
         with st.form("signup"):
@@ -49,6 +78,8 @@ with right:
             new_user = st.text_input("Identifiant (sans accent ni espace)", placeholder="ex. lea_2002")
             pwd1 = st.text_input("Mot de passe (8 caractères minimum)", type="password")
             pwd2 = st.text_input("Confirmer le mot de passe", type="password")
+            consent = st.checkbox("J'ai lu et j'accepte la politique de confidentialité, et j'ai 15 ans ou plus.")
+            st.caption("Un pseudonyme suffit, aucun e-mail n'est demandé. Le prénom est facultatif.")
             created = st.form_submit_button("Créer mon compte", type="primary", width="stretch")
         if created:
             if not new_user.strip():
@@ -58,18 +89,20 @@ with right:
                          "par ex. Lea2002!")
             elif pwd1 != pwd2:
                 st.error("Les deux mots de passe ne sont pas identiques.")
+            elif not consent:
+                st.error("Coche la case pour accepter la politique de confidentialité.")
             else:
-                ok, msg = auth.create_user(new_user, display, pwd1)
+                ok, msg = auth.create_user(new_user, display, pwd1, consent=consent)
                 if ok:
-                    st.session_state.user = {"username": new_user.strip().lower(), "name": display.strip() or new_user}
-                    st.rerun()
+                    start_session(new_user.strip().lower(), display.strip() or new_user.strip().lower())
                 st.error(msg)
+        st.page_link("pages/7_confidentialite.py", label="Lire la politique de confidentialité", icon="🔒")
 
     st.divider()
     if st.button("✨ Essayer avec le compte de démo de Léa", width="stretch"):
-        st.session_state.user = {"username": auth.DEMO_USER[0], "name": auth.DEMO_USER[1]}
-        st.rerun()
-    st.caption(f"Compte de démo : identifiant **{auth.DEMO_USER[0]}**, mot de passe **{auth.DEMO_USER[2]}**. "
+        start_session(auth.DEMO_USER[0], auth.DEMO_USER[1])
+    st.caption(f"Compte de démo **partagé** : identifiant **{auth.DEMO_USER[0]}**, mot de passe "
+               f"**{auth.DEMO_USER[2]}** (n'y mets rien de personnel, son panier est vidé à chaque connexion). "
                "Les mots de passe sont stockés hachés (PBKDF2-SHA256), jamais en clair.")
 
 ui.footer()

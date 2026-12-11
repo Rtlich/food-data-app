@@ -12,9 +12,12 @@ ui.hero("Ton assistant Score Vert",
         "Pose une question sur un produit : toutes les réponses sont calculées à partir de nos données.", "💬")
 
 st.session_state.setdefault("llm_key", "")
+st.session_state.setdefault("llm_consent", False)
 cfg = chatbot.llm_config(st.session_state.llm_key)
-with st.expander("✨ IA : " + (cfg["label"] + " branchée" if cfg else "non branchée (clé gratuite possible)"),
-                 expanded=False):
+active = cfg is not None and st.session_state.llm_consent
+status = (cfg["label"] + " activée" if active else cfg["label"] + " disponible (non activée)" if cfg
+          else "non branchée (clé gratuite possible)")
+with st.expander("✨ IA : " + status, expanded=False):
     st.markdown(
         "L'assistant calcule toujours ses réponses à partir des données. Une IA peut ensuite les "
         "**reformuler en phrases naturelles**, sans pouvoir ajouter de chiffre (garde-fou).\n\n"
@@ -29,9 +32,19 @@ with st.expander("✨ IA : " + (cfg["label"] + " branchée" if cfg else "non bra
         else:
             st.session_state.llm_key = typed
             st.rerun()
+    if cfg:
+        consent = st.checkbox(
+            f"J'accepte que mes questions et les faits calculés soient envoyés à {cfg['label']} pour être "
+            "reformulés (service externe, éventuellement hors UE ; ton identifiant n'est jamais envoyé).",
+            value=st.session_state.llm_consent)
+        if consent != st.session_state.llm_consent:
+            st.session_state.llm_consent = consent
+            st.rerun()
     if st.session_state.llm_key and st.button("Retirer ma clé"):
-        st.session_state.llm_key = ""
+        st.session_state.llm_key, st.session_state.llm_consent = "", False
         st.rerun()
+st.caption("🔒 N'écris pas d'informations personnelles ou de santé : l'assistant n'en a pas besoin. "
+           "Tes questions ne sont pas enregistrées, elles disparaissent à la fin de ta visite.")
 
 st.session_state.setdefault("chat", [])
 st.session_state.setdefault("chat_ctx", None)
@@ -44,7 +57,8 @@ SUGGESTIONS = ["C'est quoi le Score Vert ?", "Score vert des Prince de LU",
 
 def ask(question: str) -> None:
     result = chatbot.answer(question, df, index, st.session_state.chat_ctx)
-    result = chatbot.rephrase(question, result, st.session_state.llm_key)
+    if st.session_state.llm_consent:        # RGPD : envoi à une IA externe seulement avec accord
+        result = chatbot.rephrase(question, result, st.session_state.llm_key)
     st.session_state.chat_ctx = result["context_code"]
     st.session_state.chat.append({"role": "user", "text": question})
     st.session_state.chat.append({"role": "assistant", "text": result["text"],

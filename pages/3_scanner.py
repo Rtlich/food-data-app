@@ -66,6 +66,8 @@ with tab_photo:
     st.markdown("Envoie une photo **nette** du **code-barres** ou du **QR code** du paquet "
                 "(de face, bien éclairé), ou utilise la caméra.")
     up = st.file_uploader("Photo du paquet", type=["png", "jpg", "jpeg", "webp"])
+    st.caption("🔒 Ta photo est analysée en mémoire puis oubliée : elle n'est ni enregistrée ni envoyée à un tiers. "
+               "Seul le code lu est envoyé à Open Food Facts si le produit n'est pas dans nos données.")
     if st.toggle("Utiliser la caméra"):
         cam = st.camera_input("Vise le code-barres ou le QR code")
         up = cam or up

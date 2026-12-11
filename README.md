@@ -17,6 +17,8 @@ Projet Python M1 · Food Data App Challenge · Open Food Facts
 | 🔄 Échanger | Recherche floue du produit → Score Vert détaillé → 3 alternatives (+ filtres sans palme, bio, vegan) |
 | 📷 Scanner | Photo du **QR code** ou du code-barres (OpenCV), ou code saisi → Score Vert ; API Open Food Facts si le produit est absent · calculateur manuel |
 | 💬 Assistant | Questions en français sur les produits ; réponses **calculées à partir des données**, reformulées par une IA **gratuite** (Groq / Gemini) si une clé est fournie (garde-fou : aucun chiffre inventé) |
+| 🔐 Mon compte & mes données | Droits RGPD : voir, télécharger (JSON), corriger, supprimer ses données |
+| 🔒 Confidentialité | Politique de confidentialité (RGPD), accessible avant et après connexion |
 | 🛒 Mon panier vert | Échanges enregistrés, points gagnés, **objectif +30 points**, avant / après |
 
 ### Le concept d'échange et les points
@@ -68,6 +70,12 @@ le monde dans `.streamlit/secrets.toml` (ou les secrets de Streamlit Cloud) :
 GROQ_API_KEY = "gsk_..."
 # GEMINI_API_KEY = "AIza..."
 ```
+
+## Données personnelles (RGPD)
+Minimisation (pas d'e-mail, prénom facultatif), consentement daté à l'inscription, droits exercés dans l'appli
+(accès, export JSON, rectification, effacement), suppression automatique après 12 mois sans connexion,
+photos et questions jamais enregistrées, IA externe seulement avec accord, police hébergée localement,
+aucun cookie de suivi. Détails et registre des traitements : [docs/RGPD.md](docs/RGPD.md).
 
 ## Déployer (gratuit, accessible à tout le monde)
 1. Le code est sur GitHub (dépôt **public** pour l'offre gratuite).

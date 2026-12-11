@@ -102,6 +102,18 @@ def inject_css() -> None:
 def footer() -> None:
     st.markdown(f"<div class='sv-footer'>{logo_svg('icon', 22)} <b>{APP_NAME}</b> · {SLOGAN} · "
                 f"Projet M1 · {SOURCE_MENTION}</div>", unsafe_allow_html=True)
+    _, mid, _ = st.columns([2, 1, 2])
+    mid.page_link("pages/7_confidentialite.py", label="Confidentialité (RGPD)", icon="🔒", width="stretch")
+
+
+def privacy_contact() -> str:
+    """Contact du responsable du traitement : PRIVACY_CONTACT dans les secrets, sinon le dépôt du projet."""
+    try:
+        if "PRIVACY_CONTACT" in st.secrets:
+            return str(st.secrets["PRIVACY_CONTACT"])
+    except Exception:
+        pass
+    return "l'équipe EcoBite, via la page « Issues » du dépôt GitHub du projet"
 
 
 def logo_svg(kind: str = "full", width: int = 260) -> str:
