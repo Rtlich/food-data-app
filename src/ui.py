@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APP_NAME = "EcoBite"
 SLOGAN = "Chaque bouchée compte."
 VIDEO = ROOT / "assets" / "ecobite_intro.mp4"
+PRIVACY_EMAILS = ["r_tlich@stu-psbedu.paris", "sabrine.bendimerad1@gmail.com"]   # contact RGPD
 GOAL = 30            # objectif de points : +30 = on passe à un produit au score excellent
 ECO_COLORS = {"a-plus": ("#00703c", "#fff"), "a": ("#1e8f4e", "#fff"), "b": ("#60ac0e", "#fff"),
               "c": ("#eeae0e", "#16302b"), "d": ("#ff6f1e", "#fff"), "e": ("#df1f1f", "#fff"),
@@ -107,13 +108,14 @@ def footer() -> None:
 
 
 def privacy_contact() -> str:
-    """Contact du responsable du traitement : PRIVACY_CONTACT dans les secrets, sinon le dépôt du projet."""
+    """Contact du responsable du traitement (RGPD, art. 13) : PRIVACY_CONTACT dans les secrets
+    pour le remplacer, sinon les adresses de l'équipe ci-dessous."""
     try:
         if "PRIVACY_CONTACT" in st.secrets:
             return str(st.secrets["PRIVACY_CONTACT"])
     except Exception:
         pass
-    return "l'équipe EcoBite, via la page « Issues » du dépôt GitHub du projet"
+    return " ou ".join(f"[{m}](mailto:{m})" for m in PRIVACY_EMAILS)
 
 
 def logo_svg(kind: str = "full", width: int = 260) -> str:

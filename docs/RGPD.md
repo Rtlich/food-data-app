@@ -8,6 +8,7 @@ appliquées dans l'appli. La politique de confidentialité pour les utilisateurs
 
 | | Traitement 1 : comptes et panier vert | Traitement 2 : assistant (reformulation IA, facultatif) | Traitement 3 : scanner |
 |---|---|---|---|
+| **Responsable / contact** | Équipe EcoBite : r_tlich@stu-psbedu.paris, sabrine.bendimerad1@gmail.com | idem | idem |
 | **Finalité** | Créer un compte, se connecter, garder l'historique des échanges et les points | Reformuler les réponses calculées en phrases naturelles | Lire le code d'un produit sur une photo |
 | **Base légale** | Exécution du service demandé (6.1.b) | Consentement (6.1.a), case à cocher, retirable à tout moment | Exécution du service (6.1.b) |
 | **Personnes concernées** | Utilisateurs inscrits (15 ans et plus) | Utilisateurs qui activent l'IA | Utilisateurs du scanner |
@@ -46,8 +47,8 @@ Aucun cookie publicitaire ni de mesure d'audience (`gatherUsageStats = false`). 
 nécessaires au fonctionnement (session, sécurité) sont utilisés : pas de bandeau de consentement requis.
 
 ## 5. À compléter avant la mise en ligne
-- [ ] Indiquer un **contact** pour les demandes RGPD : `PRIVACY_CONTACT = "..."` dans les secrets Streamlit
-      (sinon la page renvoie vers les « Issues » du dépôt GitHub).
+- [x] **Contact** pour les demandes RGPD : r_tlich@stu-psbedu.paris ou sabrine.bendimerad1@gmail.com
+      (`PRIVACY_EMAILS` dans `src/ui.py`, remplaçable par `PRIVACY_CONTACT` dans les secrets Streamlit).
 - [ ] Vérifier la région d'hébergement proposée par Streamlit Community Cloud au moment du déploiement.
 - [ ] Si l'appli devient un vrai service : base de données hébergée dans l'UE, analyse d'impact (AIPD) non
       requise ici (pas de données sensibles ni de suivi à grande échelle), mais à réévaluer.
