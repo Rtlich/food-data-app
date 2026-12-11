@@ -4,23 +4,26 @@ import streamlit as st
 import auth
 import ui
 
+n_products = ui.fmt_int(len(ui.load_products()))
 left, right = st.columns([1.1, 1], gap="large")
 
 with left:
-    st.markdown("""
+    st.markdown(f"""
 <div class="sv-login-art">
   <div class="sv-leaves"><span>🍃</span><span>🌿</span><span>🍃</span><span>🌱</span></div>
-  <div style="font-size:3rem" class="sv-hero-emoji">🌱</div>
-  <h1>Score Vert</h1>
+  <div class="sv-login-logo">{ui.logo_svg('white', 380)}</div>
   <p>Au supermarché, échange ton paquet habituel contre un produit <b>du même type</b>,
   <b>aussi bon pour ta santé</b> et <b>meilleur pour la planète</b>, en quelques secondes.</p>
   <ul>
     <li>🔄 3 alternatives plus vertes pour chaque produit</li>
-    <li>📷 Une photo du code-barres suffit</li>
-    <li>💬 Un assistant qui répond à partir de 31 517 produits</li>
+    <li>📷 Une photo du code-barres ou du QR code suffit</li>
+    <li>💬 Un assistant qui répond à partir de {n_products} produits</li>
     <li>🛒 Ton panier vert et les points gagnés</li>
   </ul>
 </div>""", unsafe_allow_html=True)
+    if ui.VIDEO.exists():
+        st.markdown("#### 🎬 Découvre EcoBite en 1 minute")
+        st.video(str(ui.VIDEO))
 
 with right:
     st.markdown("## Bienvenue 👋")
@@ -42,13 +45,18 @@ with right:
 
     with tab_signup:
         with st.form("signup"):
-            display = st.text_input("Prénom", placeholder="Léa")
-            new_user = st.text_input("Identifiant", placeholder="lea22")
+            display = st.text_input("Prénom", placeholder="ex. Léa")
+            new_user = st.text_input("Identifiant (sans accent ni espace)", placeholder="ex. lea_2002")
             pwd1 = st.text_input("Mot de passe (8 caractères minimum)", type="password")
             pwd2 = st.text_input("Confirmer le mot de passe", type="password")
             created = st.form_submit_button("Créer mon compte", type="primary", width="stretch")
         if created:
-            if pwd1 != pwd2:
+            if not new_user.strip():
+                st.error("Écris un identifiant (le texte gris n'est qu'un exemple), par ex. lea_2002.")
+            elif len(pwd1) < 8:
+                st.error(f"Mot de passe trop court ({len(pwd1)} caractères) : il en faut au moins 8, "
+                         "par ex. Lea2002!")
+            elif pwd1 != pwd2:
                 st.error("Les deux mots de passe ne sont pas identiques.")
             else:
                 ok, msg = auth.create_user(new_user, display, pwd1)

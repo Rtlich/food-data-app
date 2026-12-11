@@ -1,11 +1,11 @@
 """
-app.py — point d'entrée de l'appli Streamlit « Score Vert ».
+app.py — point d'entrée de l'appli Streamlit « EcoBite » (Chaque bouchée compte).
 
 Lancer :  streamlit run app.py
 
 Rôle : configurer la page, charger le design, et décider quelles pages montrer :
   - pas connecté  -> seulement la page de connexion ;
-  - connecté      -> le menu complet (accueil, échanger, scanner, assistant, panier, données).
+  - connecté      -> le menu complet (accueil, catalogue, échanger, scanner, assistant, panier).
 """
 import os
 import sys
@@ -19,17 +19,20 @@ sys.path.insert(0, str(ROOT / "src"))
 import auth  # noqa: E402
 import ui    # noqa: E402
 
-st.set_page_config(page_title="Score Vert", page_icon="🌱", layout="wide",
+st.set_page_config(page_title="EcoBite · Chaque bouchée compte", page_icon=str(ROOT / "assets" / "favicon.png"), layout="wide",
                    initial_sidebar_state="expanded")
 
-# Clé Claude (optionnelle) : dans .streamlit/secrets.toml en local ou les secrets de Streamlit Cloud.
+# Clés d'IA (optionnelles) : .streamlit/secrets.toml en local, ou les secrets de Streamlit Cloud.
+# GROQ_API_KEY et GEMINI_API_KEY sont gratuites ; sans clé, l'assistant répond quand même.
 try:
-    if "ANTHROPIC_API_KEY" in st.secrets:
-        os.environ.setdefault("ANTHROPIC_API_KEY", st.secrets["ANTHROPIC_API_KEY"])
-except Exception:  # pas de fichier de secrets : l'assistant marche sans Claude
+    for name in ("GROQ_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "GROQ_MODEL", "GEMINI_MODEL"):
+        if name in st.secrets:
+            os.environ.setdefault(name, str(st.secrets[name]))
+except Exception:  # pas de fichier de secrets
     pass
 
 ui.inject_css()
+st.logo(str(ROOT / "assets" / "logo.svg"), icon_image=str(ROOT / "assets" / "logo_icon.svg"), size="large")
 auth.ensure_demo_user()
 
 if "user" not in st.session_state:
@@ -38,13 +41,11 @@ else:
     nav = st.navigation({
         "Mes courses": [
             st.Page("pages/1_accueil.py", title="Accueil", icon="🏠", default=True),
+            st.Page("pages/1b_catalogue.py", title="Catalogue", icon="🛍️"),
             st.Page("pages/2_echanger.py", title="Échanger mon produit", icon="🔄"),
             st.Page("pages/3_scanner.py", title="Scanner une photo", icon="📷"),
             st.Page("pages/4_assistant.py", title="Assistant", icon="💬"),
             st.Page("pages/5_panier.py", title="Mon panier vert", icon="🛒"),
-        ],
-        "Pour le jury": [
-            st.Page("pages/6_donnees.py", title="Données & preuve", icon="🧹"),
         ],
     })
     with st.sidebar:

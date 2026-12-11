@@ -22,7 +22,7 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "users.db"
 ITERATIONS = 200_000
-DEMO_USER = ("lea", "Léa", "scorevert2026")
+DEMO_USER = ("lea", "Léa", "Lea2002")
 
 
 def _conn() -> sqlite3.Connection:
@@ -70,10 +70,15 @@ def check_login(username: str, password: str) -> str | None:
 
 
 def ensure_demo_user() -> None:
+    """Crée le compte de démo, ou remet son mot de passe s'il a changé dans DEMO_USER.
+    (Le compte de démo n'est pas soumis à la règle des 8 caractères des comptes créés par formulaire.)"""
+    username, name, password = DEMO_USER
+    if check_login(username, password):
+        return
+    salt = os.urandom(16)
     with _conn() as con:
-        exists = con.execute("SELECT 1 FROM users WHERE username = ?", (DEMO_USER[0],)).fetchone()
-    if not exists:
-        create_user(*DEMO_USER)
+        con.execute("INSERT OR REPLACE INTO users VALUES (?, ?, ?, ?, ?)",
+                    (username, name, salt, _hash(password, salt), datetime.now().isoformat(timespec="seconds")))
 
 
 def save_swap(username: str, from_code: str, from_name: str, to_code: str, to_name: str, gain: float) -> None:

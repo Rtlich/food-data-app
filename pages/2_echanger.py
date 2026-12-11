@@ -15,8 +15,12 @@ user = st.session_state.user
 ui.hero("Échange ton produit habituel",
         "Même type de produit · Nutri-Score égal ou meilleur · plus vert pour la planète.", "🔄")
 
+with st.expander("🔄 C'est quoi, un échange ? Et que valent les points ?", expanded=not st.session_state.get("seen_concept")):
+    st.markdown(ui.points_explainer(), unsafe_allow_html=True)
+st.session_state.seen_concept = True
+
 # ----------------------------------------------------------------------------- choix du produit
-c1, c2 = st.columns([1, 2])
+c1, c2 = st.columns([1.5, 2])
 with c1:
     cat = st.segmented_control("Rayon", ["Tous", "biscuits", "breakfast_cereals", "chocolates"], default="Tous",
                                format_func=lambda c: c if c == "Tous" else f"{ui.CAT_EMOJI[c]} {ui.CAT_FR[c]}")
@@ -31,6 +35,13 @@ if query.strip():
 else:
     res = pool.sort_values("popularity", ascending=False).head(12)
 
+picked = st.session_state.pop("swap_pick", None)        # produit choisi dans le catalogue (une fois)
+if picked is not None and picked in set(df["code"]):
+    if picked not in set(res["code"]):
+        res = pd.concat([df[df["code"] == picked], res])
+    st.session_state.swap_code = picked
+default = st.session_state.get("swap_code")
+
 if res.empty:
     st.info("Aucun produit trouvé. Essaie avec le nom et la marque, ou un autre rayon.")
     st.stop()
@@ -38,7 +49,6 @@ if res.empty:
 labels = {r.code: f"{ui.CAT_EMOJI[r.category]}  {r.product_name} · {r.brand_main}"
                   f"{' · ' + str(r.quantity) if isinstance(r.quantity, str) else ''}  —  Score Vert {r.green_score:.0f}"
           for r in res.itertuples()}
-default = st.session_state.get("swap_code")
 code = st.selectbox("Choisis le bon paquet", list(labels), format_func=labels.get,
                     index=list(labels).index(default) if default in labels else 0)
 st.session_state.swap_code = code
@@ -94,12 +104,16 @@ with right:
                     f"ou mieux{' · sans palme' if palm_free else ''}{' · bio' if organic else ''}"
                     f"{' · vegan' if vegan else ''}</div>", unsafe_allow_html=True)
         best = alts.iloc[0]
+        lvl_txt, _ = ui.gain_level(best["gain"])
         st.markdown(f"""
 <div class="sv-swap">
   <div class="sv-swap-col">{ui.score_ring(p['green_score'], 96, label=False)}<div>{ui.esc(p['product_name'])}</div></div>
   <div class="sv-swap-arrow">➜</div>
   <div class="sv-swap-col">{ui.score_ring(best['green_score'], 96, label=False)}<div>{ui.esc(best['product_name'])}</div></div>
-</div>""", unsafe_allow_html=True)
+</div>
+<div class="sv-muted" style="text-align:center;margin:-6px 0 14px">Meilleur échange : <b>+{best['gain']:.0f} points</b>
+ · {lvl_txt}{" · produit au score excellent ✅" if best['green_score'] >= 75 else ('' if best['gain'] >= ui.GOAL else f" (à partir de +{ui.GOAL}, tu passes à un produit au score excellent)")}</div>""",
+            unsafe_allow_html=True)
         for i, (_, a) in enumerate(alts.iterrows(), 1):
             st.markdown(ui.product_card(a, gain=a["gain"], rank=i), unsafe_allow_html=True)
             if st.button(f"Je prends celui-ci (+{a['gain']:.0f} pts)", key=f"take_{a['code']}",

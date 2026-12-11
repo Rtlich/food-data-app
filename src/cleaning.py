@@ -1,4 +1,9 @@
 """
+⚠️ ANCIEN PIPELINE, NON UTILISÉ PAR L'APPLI.
+   Le nettoyage officiel est notebooks/Food_Data_Nettoyage.ipynb (export food_data_app.csv),
+   puis src/prepare_app_data.py. Ce fichier ne sert plus qu'à fournir quelques outils
+   (parse_grams, strip_accents, most_specific_category) réutilisés par prepare_app_data.py.
+
 cleaning.py — ÉTAPE 1b : NETTOYER les données, avec des règles écrites et chiffrées.
 
 Principe : chaque règle est une petite fonction. Le « journal » (CleaningLog) note,

@@ -29,6 +29,23 @@ c2.markdown(ui.kpi(f"+{s['gain'].sum():.0f}", "points de Score Vert gagnés", "�
 c3.markdown(ui.kpi(f"{s['avant'].mean():.0f} → {s['apres'].mean():.0f}", "Score Vert moyen avant → après", "🌱"),
             unsafe_allow_html=True)
 
+total = s["gain"].sum()
+goal_pct = min(total / ui.GOAL, 1) * 100
+if total >= ui.GOAL:
+    goal_msg = (f"🏆 <b>Objectif atteint : +{total:.0f} points !</b> Ton panier est passé à des produits au "
+                f"score excellent. Prochain palier : +{(int(total // ui.GOAL) + 1) * ui.GOAL} points.")
+else:
+    goal_msg = (f"Encore <b>+{ui.GOAL - total:.0f} points</b> pour atteindre l'objectif de +{ui.GOAL} : "
+                "à ce niveau, tes échanges t'amènent vers des produits au score excellent.")
+st.markdown(f"""
+<div class="sv-goal">
+  <div class="sv-explain-title">🎯 Objectif +{ui.GOAL} points</div>
+  <div class="sv-goal-bar"><div class="sv-goal-fill {'done' if total >= ui.GOAL else ''}" style="width:{goal_pct:.0f}%"></div></div>
+  <div class="sv-muted">{goal_msg}</div>
+</div>""", unsafe_allow_html=True)
+with st.expander("Que valent les points ?"):
+    st.markdown(ui.points_explainer(), unsafe_allow_html=True)
+
 st.markdown("<div class='sv-section'>Avant / après, échange par échange</div>", unsafe_allow_html=True)
 labels = [f"{a[:28]} → {b[:28]}" for a, b in zip(s["from_name"], s["to_name"])]
 fig = go.Figure()

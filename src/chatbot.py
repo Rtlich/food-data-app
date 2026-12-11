@@ -22,6 +22,7 @@ import unicodedata
 
 import numpy as np
 import pandas as pd
+import requests
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
@@ -282,9 +283,24 @@ def _reply(text, facts, products, context_code) -> dict:
 
 
 # =============================================================================
-# Étage 2 (optionnel) : Claude reformule, sans jamais inventer de chiffre
+# Étage 2 (optionnel) : une IA reformule, sans jamais inventer de chiffre
 # =============================================================================
-SYSTEM_PROMPT = """Tu es l'assistant de l'appli « Score Vert », qui aide Léa, 22 ans, étudiante, à choisir \
+# Clés GRATUITES possibles (aucune carte bancaire) :
+#   - Groq  : https://console.groq.com/keys          -> clé « gsk_… »  (modèle Llama, très rapide)
+#   - Gemini: https://aistudio.google.com/apikey     -> clé « AIza… »  (offre gratuite Google)
+# Claude (clé « sk-ant-… ») reste possible mais n'est pas gratuit.
+# La clé vient des secrets (GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY) ou est collée
+# par l'utilisateur dans la page Assistant (gardée seulement pendant sa session).
+PROVIDERS = {
+    "groq": {"label": "Llama (Groq, gratuit)", "env": "GROQ_API_KEY", "model_env": "GROQ_MODEL",
+             "model": "llama-3.3-70b-versatile", "prefix": "gsk_"},
+    "gemini": {"label": "Gemini (Google, gratuit)", "env": "GEMINI_API_KEY", "model_env": "GEMINI_MODEL",
+               "model": "gemini-2.5-flash", "prefix": "AIza"},
+    "claude": {"label": "Claude (Anthropic)", "env": "ANTHROPIC_API_KEY", "model_env": "CLAUDE_MODEL",
+               "model": MODEL, "prefix": "sk-ant-"},
+}
+
+SYSTEM_PROMPT = """Tu es l'assistant de l'appli « EcoBite » (slogan : « Chaque bouchée compte. »), qui aide Léa, 22 ans, étudiante, à choisir \
 des biscuits, céréales et chocolats plus respectueux de la planète au supermarché.
 
 On te donne la question de Léa et des FAITS calculés par l'appli à partir des données Open Food Facts.
@@ -292,43 +308,101 @@ Reformule ces faits en une réponse naturelle, chaleureuse et courte (2 à 5 phr
 si plusieurs produits), en français, en tutoyant Léa.
 
 Règles strictes :
-- N'utilise QUE les faits fournis. N'ajoute aucun produit, aucune note, aucun nombre qui n'y figure pas.
-- Ne fais aucun calcul toi-même.
-- Si les faits ne répondent pas à la question, dis-le simplement et propose de reformuler.
+- N'utilise QUE les faits fournis pour parler des produits. N'ajoute aucun produit, aucune note, \
+aucun nombre qui n'y figure pas. Ne fais aucun calcul toi-même.
+- Si les faits ne répondent pas à la question, tu peux donner une explication générale courte, \
+SANS AUCUN CHIFFRE, puis proposer de demander un produit précis.
 - Pas de conseil médical : pour les allergies, rappelle de vérifier l'emballage."""
 
 
-def llm_available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+def detect_provider(key: str) -> str | None:
+    key = (key or "").strip()
+    return next((name for name, p in PROVIDERS.items() if key.startswith(p["prefix"])), None)
+
+
+def llm_config(user_key: str | None = None) -> dict | None:
+    """Choisit l'IA : d'abord la clé collée par l'utilisateur, puis les secrets (Groq, Gemini, Claude)."""
+    if user_key and detect_provider(user_key):
+        name = detect_provider(user_key)
+        return {"provider": name, "key": user_key.strip(), **PROVIDERS[name]}
+    for name, p in PROVIDERS.items():
+        key = os.environ.get(p["env"])
+        if key:
+            return {"provider": name, "key": key, **p}
+    return None
+
+
+def llm_available(user_key: str | None = None) -> bool:
+    return llm_config(user_key) is not None
 
 
 def _numbers(text: str) -> set[str]:
     return {f"{float(n.replace(',', '.')):g}" for n in re.findall(r"\d+(?:[.,]\d+)?", text)}
 
 
-def rephrase(question: str, result: dict) -> dict:
-    """Demande à Claude une version naturelle. En cas de problème, garde la réponse calculée."""
-    if not llm_available():
+def _call_groq(cfg: dict, user_msg: str) -> str:
+    r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=30,
+                      headers={"Authorization": f"Bearer {cfg['key']}"},
+                      json={"model": os.environ.get(cfg["model_env"], cfg["model"]), "temperature": 0.3,
+                            "max_tokens": 700,
+                            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                                         {"role": "user", "content": user_msg}]})
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def _call_gemini(cfg: dict, user_msg: str) -> str:
+    model = os.environ.get(cfg["model_env"], cfg["model"])
+    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                      timeout=30, headers={"x-goog-api-key": cfg["key"]},
+                      json={"system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                            "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
+                            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 700}})
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parts)
+
+
+def _call_claude(cfg: dict, user_msg: str) -> str:
+    import anthropic
+    client = anthropic.Anthropic(api_key=cfg["key"])
+    response = client.beta.messages.create(
+        model=os.environ.get(cfg["model_env"], cfg["model"]),
+        max_tokens=1024,
+        output_config={"effort": "low"},          # simple reformulation : peu de réflexion
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",                       # si refus de sécurité, un autre modèle reprend
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": user_msg}],
+    )
+    if response.stop_reason == "refusal":
+        return ""
+    return "".join(b.text for b in response.content if b.type == "text")
+
+
+CALLERS = {"groq": _call_groq, "gemini": _call_gemini, "claude": _call_claude}
+
+
+def rephrase(question: str, result: dict, user_key: str | None = None) -> dict:
+    """Demande à l'IA une version naturelle. En cas de problème, garde la réponse calculée
+    et indique l'erreur dans result["llm_error"]."""
+    cfg = llm_config(user_key)
+    if cfg is None:
         return result
+    facts = "\n".join(f"- {f}" for f in result["facts"])
+    user_msg = f"Question de Léa : {question}\n\nFAITS :\n{facts}"
     try:
-        import anthropic
-        client = anthropic.Anthropic()
-        facts = "\n".join(f"- {f}" for f in result["facts"])
-        response = client.beta.messages.create(
-            model=MODEL,
-            max_tokens=1024,
-            output_config={"effort": "low"},          # simple reformulation : peu de réflexion
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",                       # si refus de sécurité, un autre modèle reprend
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": f"Question de Léa : {question}\n\nFAITS :\n{facts}"}],
-        )
-        if response.stop_reason == "refusal":
-            return result
-        text = "".join(b.text for b in response.content if b.type == "text").strip()
-    except Exception:  # réseau, clé invalide, quota... : l'appli continue avec la réponse calculée
-        return result
+        text = CALLERS[cfg["provider"]](cfg, user_msg).strip()
+    except requests.HTTPError as e:
+        code = e.response.status_code if e.response is not None else "?"
+        why = {400: "clé refusée ou requête invalide", 401: "clé refusée", 403: "clé refusée", 429: "quota gratuit atteint, réessaie dans une minute",
+               404: "modèle introuvable"}.get(code, f"erreur {code}")
+        return {**result, "llm_error": f"{cfg['label']} : {why}"}
+    except Exception as e:  # réseau, réponse inattendue... : l'appli continue avec la réponse calculée
+        return {**result, "llm_error": f"{cfg['label']} : indisponible ({type(e).__name__})"}
     # Garde-fou : aucun nombre inventé
-    if not text or not _numbers(text) <= _numbers(facts + " " + question):
+    if not text:
         return result
-    return {**result, "text": text, "llm": True}
+    if not _numbers(text) <= _numbers(facts + " " + question):
+        return {**result, "llm_error": "réponse de l'IA écartée (chiffre absent des données)"}
+    return {**result, "text": text, "llm": cfg["label"]}

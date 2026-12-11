@@ -7,12 +7,12 @@ from PIL import Image
 import ui
 from green_score import CRITERIA_LABELS, ECO_POINTS, score_one
 from recommender import alternatives_for
-from scanner import find_product, read_barcode
+from scanner import find_product, read_code
 
 df = ui.load_products()
 
 ui.hero("Scanne ton produit",
-        "Prends en photo le code-barres : on calcule son Score Vert et on te propose mieux.", "📷")
+        "Prends en photo le code-barres ou le QR code : on calcule son Score Vert et on te propose mieux.", "📷")
 
 
 @st.cache_data(ttl=3600, show_spinner="Recherche du produit…")
@@ -38,8 +38,6 @@ def show_result(code: str) -> None:
     c1, c2 = st.columns([1.2, 1], gap="large")
     with c1:
         st.markdown(ui.product_card(prod, highlight=True), unsafe_allow_html=True)
-        if prod.get("image_url"):
-            st.image(prod["image_url"], width=160, caption="Photo Open Food Facts")
     with c2:
         if score is None:
             st.warning("L'éco-score de ce produit est inconnu : impossible de calculer son Score Vert. "
@@ -62,25 +60,30 @@ def show_result(code: str) -> None:
         col.markdown(ui.product_card(a, gain=a["gain"], rank=i), unsafe_allow_html=True)
 
 
-tab_photo, tab_code, tab_calc = st.tabs(["📷 Photo du code-barres", "⌨️ Saisir le code", "🧮 Calculateur"])
+tab_photo, tab_code, tab_calc = st.tabs(["📷 Photo (code-barres ou QR)", "⌨️ Saisir le code", "🧮 Calculateur"])
 
 with tab_photo:
-    st.markdown("Envoie une photo **nette** du code-barres (de face, bien éclairé), ou utilise la caméra.")
+    st.markdown("Envoie une photo **nette** du **code-barres** ou du **QR code** du paquet "
+                "(de face, bien éclairé), ou utilise la caméra.")
     up = st.file_uploader("Photo du paquet", type=["png", "jpg", "jpeg", "webp"])
     if st.toggle("Utiliser la caméra"):
-        cam = st.camera_input("Vise le code-barres")
+        cam = st.camera_input("Vise le code-barres ou le QR code")
         up = cam or up
     if up is not None:
         img = Image.open(up)
         c1, c2 = st.columns([1, 3])
         c1.image(img, caption="Ta photo", width="stretch")
         with c2:
-            with st.spinner("Lecture du code-barres…"):
-                code = read_barcode(img)
-            if code is None:
-                st.error("Code-barres illisible. Rapproche-toi, évite les reflets, ou saisis le code à la main.")
+            with st.spinner("Lecture du code…"):
+                found = read_code(img)
+            code = found["code"]
+            if code is None and found["raw"]:
+                st.error("QR code lu, mais il ne contient pas de code-barres produit "
+                         f"(contenu : « {found['raw'][:120]} »). Essaie le code-barres du paquet.")
+            elif code is None:
+                st.error("Code illisible. Rapproche-toi, évite les reflets, ou saisis le code à la main.")
             else:
-                st.success(f"Code-barres lu : **{code}**")
+                st.success(f"{found['kind'].capitalize()} lu : **{code}**")
         if code:
             show_result(code)
 

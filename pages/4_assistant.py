@@ -1,4 +1,5 @@
-"""Assistant : Léa pose ses questions, les réponses viennent des données (et Claude les reformule)."""
+"""Assistant : Léa pose ses questions, les réponses viennent des données
+(et une IA gratuite, Groq ou Gemini, les reformule si une clé est fournie)."""
 import streamlit as st
 
 import chatbot
@@ -10,11 +11,27 @@ index = ui.product_index()
 ui.hero("Ton assistant Score Vert",
         "Pose une question sur un produit : toutes les réponses sont calculées à partir de nos données.", "💬")
 
-if chatbot.llm_available():
-    st.caption("✨ Réponses reformulées par Claude à partir des résultats calculés (aucun chiffre inventé).")
-else:
-    st.caption("Réponses calculées directement à partir des données. Ajoute une clé ANTHROPIC_API_KEY "
-               "pour des réponses reformulées par Claude.")
+st.session_state.setdefault("llm_key", "")
+cfg = chatbot.llm_config(st.session_state.llm_key)
+with st.expander("✨ IA : " + (cfg["label"] + " branchée" if cfg else "non branchée (clé gratuite possible)"),
+                 expanded=False):
+    st.markdown(
+        "L'assistant calcule toujours ses réponses à partir des données. Une IA peut ensuite les "
+        "**reformuler en phrases naturelles**, sans pouvoir ajouter de chiffre (garde-fou).\n\n"
+        "Clé **gratuite**, sans carte bancaire :\n"
+        "- **Groq** (Llama) : [console.groq.com/keys](https://console.groq.com/keys) → clé `gsk_…`\n"
+        "- **Gemini** (Google) : [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → clé `AIza…`")
+    typed = st.text_input("Colle ta clé (gardée seulement pendant ta session)", type="password",
+                          value=st.session_state.llm_key, placeholder="gsk_… ou AIza…")
+    if typed != st.session_state.llm_key:
+        if typed and not chatbot.detect_provider(typed):
+            st.error("Clé non reconnue : elle doit commencer par gsk_ (Groq), AIza (Gemini) ou sk-ant- (Claude).")
+        else:
+            st.session_state.llm_key = typed
+            st.rerun()
+    if st.session_state.llm_key and st.button("Retirer ma clé"):
+        st.session_state.llm_key = ""
+        st.rerun()
 
 st.session_state.setdefault("chat", [])
 st.session_state.setdefault("chat_ctx", None)
@@ -27,11 +44,12 @@ SUGGESTIONS = ["C'est quoi le Score Vert ?", "Score vert des Prince de LU",
 
 def ask(question: str) -> None:
     result = chatbot.answer(question, df, index, st.session_state.chat_ctx)
-    result = chatbot.rephrase(question, result)
+    result = chatbot.rephrase(question, result, st.session_state.llm_key)
     st.session_state.chat_ctx = result["context_code"]
     st.session_state.chat.append({"role": "user", "text": question})
     st.session_state.chat.append({"role": "assistant", "text": result["text"],
-                                  "products": result["products"][:3], "llm": result["llm"]})
+                                  "products": result["products"][:3], "llm": result["llm"],
+                                  "llm_error": result.get("llm_error")})
 
 
 def render(msg: dict) -> None:
@@ -43,8 +61,10 @@ def render(msg: dict) -> None:
                 with st.expander(f"Voir {'le produit' if len(codes) == 1 else f'les {len(codes)} produits'}"):
                     for c in codes:
                         st.markdown(ui.product_card(df[df["code"] == c].iloc[0]), unsafe_allow_html=True)
-            st.markdown(f"<div class='sv-llm-tag'>{'✨ reformulé par Claude' if msg.get('llm') else '🧮 calculé à partir des données'}</div>",
-                        unsafe_allow_html=True)
+            tag = f"✨ reformulé par {msg['llm']}" if msg.get("llm") else "🧮 calculé à partir des données"
+            if msg.get("llm_error"):
+                tag += f" · ⚠️ {ui.esc(msg['llm_error'])}"
+            st.markdown(f"<div class='sv-llm-tag'>{tag}</div>", unsafe_allow_html=True)
 
 
 if not st.session_state.chat:

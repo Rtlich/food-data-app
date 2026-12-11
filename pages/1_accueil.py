@@ -22,6 +22,12 @@ c4.markdown(ui.kpi(f"+{sum(s['gain'] for s in swaps):.0f}", f"points gagnés ({l
             unsafe_allow_html=True)
 
 st.markdown("<div class='sv-section'>Comment ça marche ?</div>", unsafe_allow_html=True)
+v1, v2 = st.columns([1.25, 1], gap="large")
+with v1:
+    if ui.VIDEO.exists():
+        st.video(str(ui.VIDEO))
+with v2:
+    st.markdown(ui.points_explainer(), unsafe_allow_html=True)
 s1, s2, s3 = st.columns(3)
 for col, num, title, text in [
     (s1, 1, "Choisis ton produit", "Cherche ton paquet habituel par son nom, ou prends en photo son code-barres."),
