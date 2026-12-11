@@ -1,110 +1,127 @@
 <p align="center"><img src="assets/logo.svg" width="420" alt="EcoBite"></p>
 
-# EcoBite — Chaque bouchée compte.
+# EcoBite — Every bite counts.
 
-Projet Python M1 · Food Data App Challenge · Open Food Facts
+M1 Python project · Food Data App Challenge · Open Food Facts
 
-**Léa, 22 ans, étudiante**, veut remplacer ses biscuits, céréales et chocolats habituels par des produits
-**du même type, aussi bons pour sa santé, plus verts et sans huile de palme**, sans passer 10 minutes en rayon.
+**Léa, 22, a student**, wants to replace her usual biscuits, breakfast cereals and chocolates with products
+that are **the same kind of product, just as good for her health, greener and free of palm oil**, without
+spending ten minutes in the supermarket aisle.
 
-## L'appli
+EcoBite finds them for her. The app interface is in French.
 
-| Page | Ce qu'elle fait |
+## The app
+
+| Page (French title) | What it does |
 |---|---|
-| 🔐 Connexion | Comptes avec mot de passe haché (PBKDF2-SHA256) · compte de démo `lea` / `Lea2002` |
-| 🏠 Accueil | Chiffres clés, comment ça marche, champions du Score Vert (avec photos) |
-| 🛍️ Catalogue | Les produits **en photo** avec leur Score Vert calculé · filtres rayon, sans palme, bio, Nutri-Score, score minimum |
-| 🔄 Échanger | Recherche floue du produit → Score Vert détaillé → 3 alternatives (+ filtres sans palme, bio, vegan) |
-| 📷 Scanner | Photo du **QR code** ou du code-barres (OpenCV), ou code saisi → Score Vert ; API Open Food Facts si le produit est absent · calculateur manuel |
-| 💬 Assistant | Questions en français sur les produits ; réponses **calculées à partir des données**, reformulées par une IA **gratuite** (Groq / Gemini) si une clé est fournie (garde-fou : aucun chiffre inventé) |
-| 🔐 Mon compte & mes données | Droits RGPD : voir, télécharger (JSON), corriger, supprimer ses données |
-| 🔒 Confidentialité | Politique de confidentialité (RGPD), accessible avant et après connexion |
-| 🛒 Mon panier vert | Échanges enregistrés, points gagnés, **objectif +30 points**, avant / après |
+| 🔐 Login (*Connexion*) | Accounts with hashed passwords (PBKDF2-SHA256) · shared demo account `lea` / `Lea2002` |
+| 🏠 Home (*Accueil*) | Key figures, intro video, how it works, Green Score champions (with photos) |
+| 🛍️ Catalogue | Products **with photos** and their computed Green Score · filters: aisle, palm-oil free, organic, Nutri-Score, minimum score |
+| 🔄 Swap (*Échanger mon produit*) | Fuzzy product search → detailed Green Score → 3 greener alternatives (filters: palm-oil free, organic, vegan) |
+| 📷 Scanner | Photo of a **QR code** or barcode (OpenCV), or typed code → Green Score; Open Food Facts API if the product is not in our data · manual calculator |
+| 💬 Assistant | Questions about products in French; answers **computed from the data**, optionally rephrased by an AI (safeguard: no invented numbers) |
+| 🛒 My green basket (*Mon panier vert*) | Saved swaps, points earned, **+30 points goal**, before / after chart |
+| 🔐 My account & my data (*Mon compte & mes données*) | GDPR rights: view, download (JSON), correct and delete your data |
+| 🔒 Privacy (*Confidentialité*) | Privacy policy (GDPR), available before and after login |
 
-### Le concept d'échange et les points
-Tu gardes tes habitudes : EcoBite te propose un produit **du même type**, au **Nutri-Score égal ou meilleur**,
-mais **plus vert**. La différence de Score Vert = les **points gagnés** :
-+1 à +9 petit pas · +10 à +29 bon échange · **+30 et plus : tu passes à un produit au score excellent**.
-Dans « Mon panier vert », l'objectif est d'atteindre **+30 points**.
+### The swap concept and points
+Léa keeps her habits: EcoBite suggests a product of **the same kind**, with an **equal or better Nutri-Score**,
+but **greener**. The difference in Green Score is the number of **points earned**:
++1 to +9 small step · +10 to +29 good swap · **+30 or more: you move to a product with an excellent score**.
+In "My green basket", the goal is to reach **+30 points**.
 
-### Le Score Vert (0-100), notre logique
-**60 % éco-score** (A+ 100 … F 0) + **20 % huile de palme** (sans 100 · inconnu 50 · à vérifier 25 · avec 0)
-+ **10 % bio** + **10 % NOVA** (1 → 100 … 4 → 0, inconnu → 50).
-Alternatives : même sous-catégorie (ou type proche), **Nutri-Score égal ou meilleur**, Score Vert plus élevé.
+### The Green Score (0-100)
+**60 % eco-score** (A+ 100 … F 0) + **20 % palm oil** (none 100 · unknown 50 · to check 25 · contains 0)
++ **10 % organic** + **10 % NOVA** (1 → 100 … 4 → 0, unknown → 50).
+Missing information gets half the points: a product is neither rewarded nor penalised for missing data.
 
-### La preuve (`python src/evaluation.py`, 300 produits tirés au hasard)
-| Mesure | Résultat |
+| Green Score | 75 and above | 55 to 74 | 35 to 54 | below 35 |
+|---|---|---|---|---|
+| Level | Excellent | Good | Average | Poor |
+
+Example: *Prince goût chocolat* (LU), eco-score E, contains palm oil, not organic, NOVA 4 →
+0.6 × 15 + 0.2 × 0 + 0.1 × 0 + 0.1 × 0 = **9 / 100**. Its first alternative, *Twibio figue*
+(Le Moulin du Pivert), scores **90 / 100**: a gain of **+81 points**.
+
+**Nutri-Score** is not computed by the app: it comes from Open Food Facts (official 2023 algorithm) and is used
+as a filter, so an alternative is never worse for health than the original product.
+
+### The evidence (`python src/evaluation.py`, 300 randomly drawn products)
+| Measure | Result |
 |---|---:|
-| Produits avec au moins une alternative | 100 % |
-| Gain moyen de la 1re alternative | +38 points |
-| Alternatives au Nutri-Score égal ou meilleur | 100 % |
-| Alternatives du même type exact | 93 % |
-| Alternatives sans huile de palme | 95 % |
+| Products with at least one alternative | 100 % |
+| Average gain of the first alternative | +38 points |
+| Alternatives with an equal or better Nutri-Score | 100 % |
+| Alternatives of exactly the same type | 93 % |
+| Palm-oil-free alternatives | 95 % |
 
-## Données et nettoyage
-1. **`notebooks/Food_Data_Nettoyage.ipynb` = le nettoyage** : valeurs impossibles, palme, cohérences, encodage
-   → `food_data_app.csv`, dont on garde les **39 colonnes** de `colonnes_app` (environnement, description,
-   nutrition, encodage, contrôle qualité). (`src/cleaning.py` est un ancien pipeline, non utilisé.)
-2. `python src/prepare_app_data.py` : retire les noms illisibles (8) et les fiches jumelles (905), ajoute les colonnes
-   de l'appli → `data/clean/products_app.parquet` (**31 519 produits**).
-3. `notebooks/01_visualisation_donnees.ipynb` : boîtes à moustaches, valeurs manquantes, avant / après.
+## Data and cleaning
+1. **`notebooks/Food_Data_Nettoyage.ipynb` is the cleaning step**: impossible values, palm oil, consistency
+   checks, encoding → `food_data_app.csv`, of which the **39 columns** listed in `colonnes_app` are kept
+   (environmental, descriptive, nutritional, encoded and quality-control variables).
+   (`src/cleaning.py` is an older pipeline, no longer used by the app.)
+2. `python src/prepare_app_data.py` removes unreadable names (8) and duplicate product sheets (905), then adds
+   the columns the app needs → `data/clean/products_app.parquet` (**31,519 products**).
+3. `notebooks/01_visualisation_donnees.ipynb`: box plots, missing values, before / after cleaning.
 
-## Lancer en local
+## Run locally
 ```bash
 pip install -r requirements.txt
-python src/prepare_app_data.py     # après avoir exporté food_data_app.csv dans data/clean/
-python src/evaluation.py           # (optionnel) recalcule la preuve
-python src/fetch_images.py 400     # (optionnel) pré-charge les photos des 400 produits les plus populaires
+python src/prepare_app_data.py     # after exporting food_data_app.csv to data/clean/
+python src/evaluation.py           # (optional) recompute the evidence
+python src/fetch_images.py 400     # (optional) pre-fetch photos of the 400 most popular products
 streamlit run app.py
 ```
 
-### Chatbot avec une clé gratuite (optionnel)
-Sans clé, l'assistant répond déjà avec les chiffres calculés. Avec une clé gratuite, une IA reformule en
-phrases naturelles (elle ne peut ajouter aucun chiffre : la réponse est rejetée sinon).
-- **Groq** (Llama) : créer une clé sur https://console.groq.com/keys (`gsk_…`)
-- **Gemini** (Google) : créer une clé sur https://aistudio.google.com/apikey (`AIza…`)
+### AI rephrasing for the assistant (optional)
+Without a key, the assistant already answers with the computed figures. With a free key, an AI rephrases the
+answers into natural sentences; an answer containing a number that is not in the data is rejected.
+- **Groq** (Llama): create a key at https://console.groq.com/keys (`gsk_…`)
+- **Gemini** (Google): create a key at https://aistudio.google.com/apikey (`AIza…`)
 
-La clé est réglée par l'équipe, pour tout le monde, dans `.streamlit/secrets.toml` (ou les secrets de
-Streamlit Cloud) ; elle n'est jamais demandée aux utilisateurs, qui activent seulement « Réponses plus
-naturelles » dans l'assistant :
+The team sets the key once, for everyone, in `.streamlit/secrets.toml` (or in the Streamlit Cloud secrets).
+Users never see or enter a key; they only switch on "Réponses plus naturelles" in the assistant.
 ```toml
 GROQ_API_KEY = "gsk_..."
 # GEMINI_API_KEY = "AIza..."
 ```
 
-## Données personnelles (RGPD)
-Minimisation (pas d'e-mail, prénom facultatif), consentement daté à l'inscription, droits exercés dans l'appli
-(accès, export JSON, rectification, effacement), suppression automatique après 12 mois sans connexion,
-photos et questions jamais enregistrées, IA externe seulement avec accord, police hébergée localement,
-aucun cookie de suivi. Détails et registre des traitements : [docs/RGPD.md](docs/RGPD.md).
+## Personal data (GDPR)
+Data minimisation (no email address, optional first name), dated consent at sign-up, rights exercised directly
+in the app (access, JSON export, correction, deletion), automatic deletion after 12 months without login,
+photos and questions never stored, external AI only with explicit consent, self-hosted font, no tracking cookies.
+Details and record of processing activities: [docs/RGPD.md](docs/RGPD.md).
+Contact: r_tlich@stu-psbedu.paris or sabrine.bendimerad1@gmail.com.
 
-## Déployer (gratuit, accessible à tout le monde)
-1. Le code est sur GitHub (dépôt **public** pour l'offre gratuite).
-2. Sur https://share.streamlit.io : se connecter avec GitHub → **Create app** → choisir le dépôt,
-   la branche `master` et le fichier `app.py` → URL au choix (ex. `ecobite`) → **Deploy**.
-3. (Optionnel) **Settings → Secrets** : coller `GROQ_API_KEY = "gsk_..."` pour le chatbot reformulé.
-4. L'adresse `https://<nom>.streamlit.app` est utilisable par tout le monde, sur ordinateur et téléphone.
+## Deploy (free, open to everyone)
+1. The code is on GitHub (the repository must be **public** for the free plan).
+2. On https://share.streamlit.io: sign in with GitHub → **Create app** → pick the repository, the `master`
+   branch and the `app.py` file → choose a URL → **Deploy**.
+3. (Optional) **Settings → Secrets**: add `GROQ_API_KEY = "gsk_..."` for AI rephrasing.
+4. The `https://<name>.streamlit.app` address works for everyone, on computers and phones.
 
-À savoir : les comptes créés sont stockés dans un fichier SQLite ; sur Streamlit Cloud il est remis à
-zéro quand l'appli redémarre (le compte de démo `lea` est recréé automatiquement).
+Note: accounts are stored in a SQLite file. On Streamlit Cloud this file is reset when the app restarts
+(the demo account `lea` is recreated automatically).
 
-## Organisation
+## Project structure
 ```
-app.py                  point d'entrée : connexion + menu
-pages/                  une page = un fichier (0_connexion, 1_accueil, 1b_catalogue … 5_panier)
-assets/style.css        design (hero animé, cartes, anneaux de score)
-assets/logo*.svg        logo EcoBite (complet, blanc, icône) · favicon.png
-assets/ecobite_intro.mp4 vidéo de présentation (68 s)
-src/green_score.py      calcul du Score Vert
-src/recommender.py      recherche des 3 alternatives
-src/scanner.py          lecture du QR code / code-barres + API Open Food Facts (produit, photo)
-src/fetch_images.py     pré-chargement poli des photos (1 requête/s)
-src/chatbot.py          assistant (compréhension, calcul, reformulation Groq / Gemini / Claude)
-src/auth.py             comptes et panier (SQLite)
-src/prepare_app_data.py base de l'appli à partir du notebook
-src/evaluation.py       preuve chiffrée
+app.py                   entry point: login + navigation
+pages/                   one page per file (0_connexion, 1_accueil, 1b_catalogue … 7_confidentialite)
+assets/style.css         design (animated header, cards, score rings)
+assets/logo*.svg         EcoBite logo (full, white, icon) · favicon.png
+assets/ecobite_intro.mp4 intro video (68 s)
+static/fonts/            self-hosted font (SIL Open Font License)
+src/green_score.py       Green Score computation
+src/recommender.py       search for the 3 alternatives
+src/scanner.py           QR code / barcode reading + Open Food Facts API (product, photo)
+src/fetch_images.py      polite photo pre-fetching (1 request per second)
+src/chatbot.py           assistant (understanding, computation, optional AI rephrasing)
+src/auth.py              accounts, basket and GDPR rights (SQLite)
+src/prepare_app_data.py  app dataset built from the notebook export
+src/evaluation.py        evidence figures
+docs/RGPD.md             GDPR record of processing and checklist
 ```
 
 ## Source
-Photos des produits : Open Food Facts (contributeurs), licence CC BY-SA.
+Product photos: Open Food Facts contributors, CC BY-SA licence.
 Contains data from Open Food Facts, available under the Open Database License.
