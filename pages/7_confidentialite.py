@@ -30,7 +30,6 @@ projet EcoBite. Contact pour toute question ou demande sur tes données : **{con
 | Tes échanges (produit habituel → produit choisi, points gagnés) | Afficher ton panier vert et tes points | Exécution du service (art. 6.1.b) | Comme le compte ; tu peux les retirer un par un ou tous |
 | Photo d'un code-barres ou d'un QR code | Lire le code du produit | Exécution du service | **Aucune** : analysée en mémoire puis oubliée, jamais enregistrée |
 | Questions posées à l'assistant | Te répondre | Exécution du service ; **consentement** (art. 6.1.a) pour l'envoi à une IA externe | **Aucune** côté EcoBite : gardées le temps de ta visite seulement |
-| Clé d'IA que tu colles toi-même | Activer la reformulation des réponses | Consentement | Le temps de ta visite seulement, jamais enregistrée |
 
 Aucune donnée sensible (santé, origine, opinions…) n'est demandée. **N'écris pas d'informations
 personnelles ou de santé dans l'assistant** : il n'en a pas besoin pour te répondre.
@@ -42,7 +41,7 @@ personnelles ou de santé dans l'assistant** : il n'en a pas besoin pour te rép
   types / Data Privacy Framework).
 - **Open Food Facts** (association française) : reçoit **uniquement le code-barres** d'un produit absent de
   nos données, ou dont on affiche la photo. Jamais ton identifiant.
-- **IA externe (facultatif)** : uniquement si tu l'actives et l'acceptes dans l'assistant, ta question et les
+- **IA externe (facultatif)** : uniquement si tu actives « Réponses plus naturelles » dans l'assistant, ta question et les
   faits calculés sont envoyés à **Groq** ou **Google (Gemini)**, sans ton identifiant. Ces services peuvent être
   situés hors de l'UE.
 

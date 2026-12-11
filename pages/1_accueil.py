@@ -14,7 +14,7 @@ ui.hero(f"Bonjour {user['name']} !",
         "On le trouve pour toi, sans sacrifier ta santé ni ton plaisir.")
 
 c1, c2, c3, c4 = st.columns(4)
-c1.markdown(ui.kpi(ui.fmt_int(len(df)), "produits vendus en France, nettoyés", "🛒"), unsafe_allow_html=True)
+c1.markdown(ui.kpi(ui.fmt_int(len(df)), "biscuits, céréales et chocolats vendus en France, analysés", "🛒"), unsafe_allow_html=True)
 c2.markdown(ui.kpi(f"{(df.loc[df.category == 'biscuits', 'palm_oil'] == 'oui').mean() * 100:.0f} %",
                    "des biscuits avec huile de palme", "🌴"), unsafe_allow_html=True)
 c3.markdown(ui.kpi(f"{df['green_score'].mean():.0f}/100", "Score Vert moyen", "🌱"), unsafe_allow_html=True)

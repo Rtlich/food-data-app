@@ -64,8 +64,9 @@ phrases naturelles (elle ne peut ajouter aucun chiffre : la réponse est rejeté
 - **Groq** (Llama) : créer une clé sur https://console.groq.com/keys (`gsk_…`)
 - **Gemini** (Google) : créer une clé sur https://aistudio.google.com/apikey (`AIza…`)
 
-Soit la coller dans la page Assistant (« ✨ IA », gardée pendant la session), soit la mettre pour tout
-le monde dans `.streamlit/secrets.toml` (ou les secrets de Streamlit Cloud) :
+La clé est réglée par l'équipe, pour tout le monde, dans `.streamlit/secrets.toml` (ou les secrets de
+Streamlit Cloud) ; elle n'est jamais demandée aux utilisateurs, qui activent seulement « Réponses plus
+naturelles » dans l'assistant :
 ```toml
 GROQ_API_KEY = "gsk_..."
 # GEMINI_API_KEY = "AIza..."

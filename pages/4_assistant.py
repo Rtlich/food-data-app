@@ -11,37 +11,16 @@ index = ui.product_index()
 ui.hero("Ton assistant Score Vert",
         "Pose une question sur un produit : toutes les réponses sont calculées à partir de nos données.", "💬")
 
-st.session_state.setdefault("llm_key", "")
+# IA de reformulation : la clé est réglée par l'équipe dans les secrets Streamlit (GROQ_API_KEY),
+# jamais demandée à l'utilisateur. Il choisit seulement de l'activer (accord RGPD).
 st.session_state.setdefault("llm_consent", False)
-cfg = chatbot.llm_config(st.session_state.llm_key)
-active = cfg is not None and st.session_state.llm_consent
-status = (cfg["label"] + " activée" if active else cfg["label"] + " disponible (non activée)" if cfg
-          else "non branchée (clé gratuite possible)")
-with st.expander("✨ IA : " + status, expanded=False):
-    st.markdown(
-        "L'assistant calcule toujours ses réponses à partir des données. Une IA peut ensuite les "
-        "**reformuler en phrases naturelles**, sans pouvoir ajouter de chiffre (garde-fou).\n\n"
-        "Clé **gratuite**, sans carte bancaire :\n"
-        "- **Groq** (Llama) : [console.groq.com/keys](https://console.groq.com/keys) → clé `gsk_…`\n"
-        "- **Gemini** (Google) : [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → clé `AIza…`")
-    typed = st.text_input("Colle ta clé (gardée seulement pendant ta session)", type="password",
-                          value=st.session_state.llm_key, placeholder="gsk_… ou AIza…")
-    if typed != st.session_state.llm_key:
-        if typed and not chatbot.detect_provider(typed):
-            st.error("Clé non reconnue : elle doit commencer par gsk_ (Groq), AIza (Gemini) ou sk-ant- (Claude).")
-        else:
-            st.session_state.llm_key = typed
-            st.rerun()
-    if cfg:
-        consent = st.checkbox(
-            f"J'accepte que mes questions et les faits calculés soient envoyés à {cfg['label']} pour être "
-            "reformulés (service externe, éventuellement hors UE ; ton identifiant n'est jamais envoyé).",
-            value=st.session_state.llm_consent)
-        if consent != st.session_state.llm_consent:
-            st.session_state.llm_consent = consent
-            st.rerun()
-    if st.session_state.llm_key and st.button("Retirer ma clé"):
-        st.session_state.llm_key, st.session_state.llm_consent = "", False
+cfg = chatbot.llm_config()
+if cfg:
+    consent = st.toggle(
+        "✨ Réponses plus naturelles (reformulées par une IA externe : tes questions lui sont envoyées, "
+        "sans ton identifiant)", value=st.session_state.llm_consent)
+    if consent != st.session_state.llm_consent:
+        st.session_state.llm_consent = consent
         st.rerun()
 st.caption("🔒 N'écris pas d'informations personnelles ou de santé : l'assistant n'en a pas besoin. "
            "Tes questions ne sont pas enregistrées, elles disparaissent à la fin de ta visite.")
@@ -58,7 +37,7 @@ SUGGESTIONS = ["C'est quoi le Score Vert ?", "Score vert des Prince de LU",
 def ask(question: str) -> None:
     result = chatbot.answer(question, df, index, st.session_state.chat_ctx)
     if st.session_state.llm_consent:        # RGPD : envoi à une IA externe seulement avec accord
-        result = chatbot.rephrase(question, result, st.session_state.llm_key)
+        result = chatbot.rephrase(question, result)
     st.session_state.chat_ctx = result["context_code"]
     st.session_state.chat.append({"role": "user", "text": question})
     st.session_state.chat.append({"role": "assistant", "text": result["text"],
@@ -75,9 +54,7 @@ def render(msg: dict) -> None:
                 with st.expander(f"Voir {'le produit' if len(codes) == 1 else f'les {len(codes)} produits'}"):
                     for c in codes:
                         st.markdown(ui.product_card(df[df["code"] == c].iloc[0]), unsafe_allow_html=True)
-            tag = f"✨ reformulé par {msg['llm']}" if msg.get("llm") else "🧮 calculé à partir des données"
-            if msg.get("llm_error"):
-                tag += f" · ⚠️ {ui.esc(msg['llm_error'])}"
+            tag = "✨ reformulé par l'IA" if msg.get("llm") else "🧮 calculé à partir des données"
             st.markdown(f"<div class='sv-llm-tag'>{tag}</div>", unsafe_allow_html=True)
 
 
