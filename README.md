@@ -98,7 +98,7 @@ Contact: r_tlich@stu-psbedu.paris or sabrine.bendimerad1@gmail.com.
 2. On https://share.streamlit.io: sign in with GitHub → **Create app** → pick the repository, the `master`
    branch and the `app.py` file → choose a URL → **Deploy**.
 3. (Optional) **Settings → Secrets**: add `GROQ_API_KEY = "gsk_..."` for AI rephrasing.
-4. The `https://<name>.streamlit.app` address works for everyone, on computers and phones.
+4. The `(https://ecobite.streamlit.app)` address works for everyone, on computers and phones.
 
 Note: accounts are stored in a SQLite file. On Streamlit Cloud this file is reset when the app restarts
 (the demo account `lea` is recreated automatically).
