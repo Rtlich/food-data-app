@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/logo.svg" width="420" alt="EcoBite"></p>
 
 # EcoBite — Every bite counts.
-
+**Live app:** https://ecobite.streamlit.app/
 M1 Python project · Food Data App Challenge · Open Food Facts
 
 **Léa, 22, a student**, wants to replace her usual biscuits, breakfast cereals and chocolates with products
